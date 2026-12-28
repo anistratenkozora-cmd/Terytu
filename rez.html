@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Heorhii Anstratenko - Resume</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap");
+
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow-x: hidden;
+      }
+
+      .background-shapes {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+      }
+
+      .shape {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        animation: floatShape 10s ease-in-out infinite alternate;
+      }
+
+      .shape1 {
+        width: 350px;
+        height: 350px;
+        background: #fbc2eb;
+        top: -100px;
+        left: -100px;
+        opacity: 0.8;
+      }
+      .shape2 {
+        width: 450px;
+        height: 450px;
+        background: #a18cd1;
+        bottom: -150px;
+        right: -100px;
+        opacity: 0.6;
+        animation-delay: -5s;
+      }
+
+      @keyframes floatShape {
+        0% {
+          transform: translateY(0) scale(1);
+        }
+        100% {
+          transform: translateY(20px) scale(1.05);
+        }
+      }
+
+      .glass-container {
+        background: rgba(255, 255, 255, 0.35);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        width: 90%;
+        max-width: 800px;
+        padding: 40px;
+        margin: 40px;
+        color: #2c3e50;
+        animation: containerAppear 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @keyframes containerAppear {
+        from {
+          opacity: 0;
+          transform: translateY(30px) scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .lang-switch {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .lang-switch button {
+        background: rgba(255, 255, 255, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        padding: 8px 16px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-family: inherit;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        color: #333;
+      }
+
+      .lang-switch button:hover {
+        background: rgba(255, 255, 255, 0.8);
+        transform: translateY(-2px);
+      }
+
+      .lang-switch button.active-lang {
+        background: rgba(255, 255, 255, 0.95);
+        border-color: #2c3e50;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .resume-section {
+        display: none;
+      }
+      .resume-section.active {
+        display: block;
+        animation: fadeIn 0.6s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      h1 {
+        margin-top: 0;
+        font-size: 2.8em;
+        color: #1a252f;
+        margin-bottom: 5px;
+      }
+      h2 {
+        font-size: 1.5em;
+        border-bottom: 2px solid rgba(44, 62, 80, 0.2);
+        padding-bottom: 8px;
+        margin-top: 35px;
+      }
+      p {
+        line-height: 1.7;
+        font-size: 1.05em;
+      }
+
+      .contact-info {
+        margin-bottom: 20px;
+        font-size: 0.95em;
+      }
+
+      .contact-info a {
+        color: #1a252f;
+        text-decoration: underline;
+      }
+
+      .skills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 15px;
+      }
+      .skill-tag {
+        background: rgba(255, 255, 255, 0.6);
+        padding: 8px 18px;
+        border-radius: 12px;
+        font-weight: 600;
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        transition:
+          transform 0.3s ease,
+          background 0.3s ease;
+      }
+
+      .skill-tag:hover {
+        transform: translateY(-3px);
+        background: rgba(255, 255, 255, 0.9);
+      }
+
+      .certificates-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+      }
+
+      .btn-link {
+        display: block;
+        text-align: center;
+        padding: 14px 20px;
+        background: rgba(255, 255, 255, 0.7);
+        color: #2c3e50;
+        text-decoration: none;
+        border-radius: 14px;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.9);
+      }
+
+      .btn-link:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        background: #ffffff;
+        color: #1a252f;
+      }
+
+      @media (max-width: 600px) {
+        .glass-container {
+          padding: 20px;
+          margin: 15px;
+        }
+        h1 {
+          font-size: 2.2em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="background-shapes">
+      <div class="shape shape1"></div>
+      <div class="shape shape2"></div>
+    </div>
+
+    <div class="glass-container">
+      <div class="lang-switch">
+        <button onclick="setLang('uk')" id="btn-uk" class="active-lang">
+          UK
+        </button>
+        <button onclick="setLang('en')" id="btn-en">EN</button>
+        <button onclick="setLang('ru')" id="btn-ru">RU</button>
+      </div>
+
+      <!-- УКРАЇНСЬКА -->
+      <div id="uk" class="resume-section active">
+        <h1>Георгій Анстратенко</h1>
+        <p>
+          <strong>Позиція:</strong> Junior Python / Web Developer | Студент 1-го
+          курсу
+        </p>
+        <div class="contact-info">
+          📍 Одеса, Україна | 📞 +380 97 51 49 464 | ✉️
+          g.anistratenkozora@gmail.com <br />
+          🔗 <strong>GitHub:</strong>
+          <a href="https://github.com/heorhii-anstratenko" target="_blank"
+            >github.com/heorhii-anstratenko</a
+          >
+          | <strong>LinkedIn:</strong>
+          <a href="https://linkedin.com/in/heorhii-anstratenko" target="_blank"
+            >linkedin.com/in/heorhii-anstratenko</a
+          >
+        </div>
+
+        <h2>Про мене</h2>
+        <p>
+          Студент 1-го курсу ІТ-спеціальності, орієнтований на розвиток у
+          напрямі Python та Web-розробки. Володію мовами Python, C++, HTML5 та
+          CSS3. Маю підтверджені сертифікати Cisco з мережевих технологій та
+          базового програмування. Практикую створення адаптивних сайтів і
+          розробку консольних скриптів на Python із використанням системи Git.
+        </p>
+
+        <h2>Навички та Технології</h2>
+        <div class="skills">
+          <span class="skill-tag">Python (Basic/Intermediate)</span>
+          <span class="skill-tag">HTML5 & CSS3</span>
+          <span class="skill-tag">C++ (Basic)</span>
+          <span class="skill-tag">SQLite</span>
+          <span class="skill-tag">Git & GitHub</span>
+          <span class="skill-tag">Cisco Networking</span>
+          <span class="skill-tag">Linux / Windows</span>
+        </div>
+
+        <h2>Проєкти</h2>
+        <p>
+          <strong>1. Personal Web Portfolio</strong> — Адаптивний сайт-портфоліо
+          на HTML5/CSS3, опублікований на GitHub Pages.
+        </p>
+        <p>
+          <strong>2. Python Console Utilities</strong> — Консольний застосунок
+          на Python для обробки даних із збереженням у SQLite.
+        </p>
+
+        <h2>Сертифікати</h2>
+        <div class="certificates-grid">
+          <a
+            class="btn-link"
+            href="https://www.credly.com/badges/a3624ac9-1a92-43a8-a1f5-c1710cd01d5a/accept_via_sign_in"
+            target="_blank"
+            >Python Essentials 1 (Credly)</a
+          >
+          <a
+            class="btn-link"
+            href="https://www.credly.com/earner/earned/badge/298be4ab-90f9-4872-93ed-5ced7e419416"
+            target="_blank"
+            >Cisco Networking Certificate</a
+          >
+        </div>
+      </div>
+
+      <!-- ENGLISH -->
+      <div id="en" class="resume-section">
+        <h1>Heorhii Anstratenko</h1>
+        <p>
+          <strong>Role:</strong> Junior Python / Web Developer | 1st Year
+          Student
+        </p>
+        <div class="contact-info">
+          📍 Odesa, Ukraine | 📞 +380 97 123 45 67 | ✉️
+          g.anstratenko.dev@gmail.com<br />
+          🔗 <strong>GitHub:</strong>
+          <a href="https://github.com/heorhii-anstratenko" target="_blank"
+            >github.com/heorhii-anstratenko</a
+          >
+          | <strong>LinkedIn:</strong>
+          <a href="https://linkedin.com/in/heorhii-anstratenko" target="_blank"
+            >linkedin.com/in/heorhii-anstratenko</a
+          >
+        </div>
+
+        <h2>About Me</h2>
+        <p>
+          First-year IT student focused on developing skills in Python and Web
+          development. Proficient in Python, C++, HTML5, and CSS3. Certified by
+          Cisco in networking fundamentals and Python programming. Experienced
+          in creating responsive websites and console applications using Git
+          version control.
+        </p>
+
+        <h2>Skills & Technologies</h2>
+        <div class="skills">
+          <span class="skill-tag">Python (Basic/Intermediate)</span>
+          <span class="skill-tag">HTML5 & CSS3</span>
+          <span class="skill-tag">C++ (Basic)</span>
+          <span class="skill-tag">SQLite</span>
+          <span class="skill-tag">Git & GitHub</span>
+          <span class="skill-tag">Cisco Networking</span>
+          <span class="skill-tag">Linux / Windows</span>
+        </div>
+
+        <h2>Projects</h2>
+        <p>
+          <strong>1. Personal Web Portfolio</strong> — Responsive website built
+          with HTML5/CSS3, hosted on GitHub Pages.
+        </p>
+        <p>
+          <strong>2. Python Console Utilities</strong> — Data processing Python
+          console app with SQLite integration.
+        </p>
+
+        <h2>Certificates</h2>
+        <div class="certificates-grid">
+          <a
+            class="btn-link"
+            href="https://www.credly.com/badges/a3624ac9-1a92-43a8-a1f5-c1710cd01d5a/accept_via_sign_in"
+            target="_blank"
+            >Python Essentials 1 (Credly)</a
+          >
+          <a
+            class="btn-link"
+            href="https://www.credly.com/earner/earned/badge/298be4ab-90f9-4872-93ed-5ced7e419416"
+            target="_blank"
+            >Cisco Networking Certificate</a
+          >
+        </div>
+      </div>
+
+      <!-- РУССКИЙ -->
+      <div id="ru" class="resume-section">
+        <h1>Георгий Анстратенко</h1>
+        <p>
+          <strong>Позиция:</strong> Junior Python / Web Developer | Студент 1-го
+          курса
+        </p>
+        <div class="contact-info">
+          📍 Одесса, Украина | 📞 +380 97 123 45 67 | ✉️
+          g.anstratenko.dev@gmail.com<br />
+          🔗 <strong>GitHub:</strong>
+          <a href="https://github.com/heorhii-anstratenko" target="_blank"
+            >github.com/heorhii-anstratenko</a
+          >
+          | <strong>LinkedIn:</strong>
+          <a href="https://linkedin.com/in/heorhii-anstratenko" target="_blank"
+            >linkedin.com/in/heorhii-anstratenko</a
+          >
+        </div>
+
+        <h2>О себе</h2>
+        <p>
+          Студент 1-го курса ИТ-специальности, ориентированный на развитие в
+          направлении Python и Web-разработки. Владею языками Python, C++, HTML5
+          и CSS3. Имею подтвержденные сертификаты Cisco по сетевым технологиям и
+          базовому программированию. Практикую создание адаптивных сайтов и
+          разработку консольных скриптов на Python с использованием системы Git.
+        </p>
+
+        <h2>Навыки и Технологии</h2>
+        <div class="skills">
+          <span class="skill-tag">Python (Basic/Intermediate)</span>
+          <span class="skill-tag">HTML5 & CSS3</span>
+
+          <span class="skill-tag">C++ (Basic)</span>
+          <span class="skill-tag">SQLite</span>
+          <span class="skill-tag">Git & GitHub</span>
+          <span class="skill-tag">Cisco Networking</span>
+          <span class="skill-tag">Linux / Windows</span>
+        </div>
+
+        <h2>Проекты</h2>
+        <p>
+          <strong>1. Personal Web Portfolio</strong> — Адаптивный сайт-портфолио
+          на HTML5/CSS3, опубликованный на GitHub Pages.
+        </p>
+        <p>
+          <strong>2. Python Console Utilities</strong> — Консольное приложение
+          на Python для обработки данных с сохранением в SQLite.
+        </p>
+
+        <h2>Сертификаты</h2>
+        <div class="certificates-grid">
+          <a
+            class="btn-link"
+            href="https://www.credly.com/badges/a3624ac9-1a92-43a8-a1f5-c1710cd01d5a/accept_via_sign_in"
+            target="_blank"
+            >Python Essentials 1 (Credly)</a
+          >
+          <a
+            class="btn-link"
+            href="https://www.credly.com/earner/earned/badge/298be4ab-90f9-4872-93ed-5ced7e419416"
+            target="_blank"
+            >Cisco Networking Certificate</a
+          >
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function setLang(lang) {
+        document
+          .querySelectorAll(".resume-section")
+          .forEach((el) => el.classList.remove("active"));
+        document.getElementById(lang).classList.add("active");
+
+        document
+          .querySelectorAll(".lang-switch button")
+          .forEach((btn) => btn.classList.remove("active-lang"));
+        document.getElementById("btn-" + lang).classList.add("active-lang");
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,3315 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Новогоднее Волшебство ✨ Интерактивная Сцена</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ==========================================================================
+       1. CSS ПЕРЕМЕННЫЕ И ГЛОБАЛЬНАЯ ТЕМАТИКА (GLASSMORPHISM & FESTIVE GLOW)
+       ========================================================================== */
+      :root {
+        --bg-deep: #040714;
+        --bg-mid: #0a1128;
+        --glass-bg: rgba(11, 17, 38, 0.58);
+        --glass-bg-strong: rgba(10, 15, 34, 0.82);
+        --glass-border: rgba(255, 255, 255, 0.14);
+        --glass-border-glow: rgba(255, 215, 102, 0.45);
+        --accent-gold: #ffd166;
+        --accent-gold-bright: #fff0a8;
+        --accent-pink: #ff4d8d;
+        --accent-purple: #9d4edd;
+        --accent-cyan: #00f5d4;
+        --text-main: #f8fafc;
+        --text-muted: #cbd5e1;
+        --shadow-neon:
+          0 12px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(157, 78, 221, 0.25);
+        --font-sans:
+          "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-serif: "Cormorant Garamond", Georgia, serif;
+        --radius-lg: 22px;
+        --radius-md: 14px;
+        --radius-pill: 999px;
+        --transition-smooth: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      body.theme-neon {
+        --glass-border-glow: rgba(0, 245, 212, 0.55);
+        --accent-gold: #00f5d4;
+        --shadow-neon:
+          0 12px 40px rgba(0, 0, 0, 0.75), 0 0 28px rgba(255, 77, 141, 0.35);
+      }
+
+      body.theme-aurora {
+        --glass-border-glow: rgba(56, 189, 248, 0.55);
+        --accent-gold: #7dd3fc;
+        --shadow-neon:
+          0 12px 40px rgba(0, 0, 0, 0.7), 0 0 28px rgba(52, 211, 153, 0.3);
+      }
+
+      /* ==========================================================================
+       2. СБРОС СТИЛЕЙ И БАЗОВАЯ СТРУКТУРА ЭКРАНА
+       ========================================================================== */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg-deep);
+        color: var(--text-main);
+        font-family: var(--font-sans);
+        line-height: 1.5;
+      }
+
+      #scene-container {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        cursor: crosshair;
+      }
+
+      canvas {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      #bg-canvas {
+        z-index: 1;
+      }
+      #main-canvas {
+        z-index: 2;
+      }
+      #fx-canvas {
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      /* ==========================================================================
+       3. ВЕРХНЯЯ ПАНЕЛЬ ЗАГОЛОВКА И СЧЁТЧИКА ПОДАРКОВ
+       ========================================================================== */
+      .hud-top {
+        position: fixed;
+        top: 18px;
+        left: 20px;
+        right: 20px;
+        z-index: 20;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 14px;
+        pointer-events: none;
+      }
+
+      .title-card {
+        pointer-events: auto;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-neon);
+        border-radius: var(--radius-lg);
+        padding: 14px 22px;
+        max-width: 440px;
+        position: relative;
+        overflow: hidden;
+        transition: var(--transition-smooth);
+      }
+
+      .title-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 209, 102, 0.55),
+          rgba(157, 78, 221, 0.35),
+          rgba(0, 245, 212, 0.45)
+        );
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+      }
+
+      .title-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--accent-gold);
+        margin-bottom: 4px;
+      }
+
+      .title-main {
+        font-family: var(--font-serif);
+        font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+        font-weight: 700;
+        line-height: 1.1;
+        background: linear-gradient(
+          90deg,
+          #ffffff 0%,
+          #ffe8a3 50%,
+          #ffd166 100%
+        );
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 2px 20px rgba(255, 209, 102, 0.25);
+      }
+
+      .title-sub {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-top: 5px;
+      }
+
+      .status-cluster {
+        pointer-events: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+      }
+
+      .gift-tracker {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border-glow);
+        box-shadow: var(--shadow-neon);
+        border-radius: var(--radius-pill);
+        padding: 10px 18px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: var(--transition-smooth);
+      }
+
+      .gift-tracker-icon {
+        font-size: 1.25rem;
+        animation: pulseFloat 2.4s ease-in-out infinite;
+      }
+
+      .gift-progress-dots {
+        display: flex;
+        gap: 6px;
+      }
+
+      .gift-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: var(--transition-smooth);
+      }
+
+      .gift-dot.opened {
+        background: var(--accent-gold);
+        box-shadow: 0 0 10px var(--accent-gold);
+        transform: scale(1.2);
+      }
+
+      .btn-finale {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: var(--radius-pill);
+        border: none;
+        cursor: pointer;
+        font-family: var(--font-sans);
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: #120924;
+        background: linear-gradient(
+          135deg,
+          #ffd166 0%,
+          #ff4d8d 50%,
+          #00f5d4 100%
+        );
+        background-size: 200% 200%;
+        animation:
+          gradientShift 3s ease infinite,
+          pulseScale 1.8s ease-in-out infinite;
+        box-shadow: 0 0 25px rgba(255, 77, 141, 0.65);
+      }
+
+      .btn-finale.visible {
+        display: inline-flex;
+      }
+
+      /* ==========================================================================
+       4. ПАНЕЛЬ УПРАВЛЕНИЯ (СНИЗУ / СБОКУ С ВОЗМОЖНОСТЬЮ СВОРАЧИВАНИЯ)
+       ========================================================================== */
+      .control-dock-wrapper {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 25;
+        width: min(96vw, 940px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        pointer-events: none;
+      }
+
+      .dock-toggle-btn {
+        pointer-events: auto;
+        background: var(--glass-bg-strong);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--glass-border);
+        color: var(--text-main);
+        padding: 6px 16px;
+        border-radius: var(--radius-pill);
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: var(--transition-smooth);
+      }
+
+      .dock-toggle-btn:hover {
+        border-color: var(--accent-gold);
+        color: var(--accent-gold);
+      }
+
+      .control-dock {
+        pointer-events: auto;
+        width: 100%;
+        background: var(--glass-bg);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-neon);
+        border-radius: var(--radius-lg);
+        padding: 14px 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+        gap: 14px 18px;
+        align-items: center;
+        transition: var(--transition-smooth);
+      }
+
+      .control-dock.collapsed {
+        opacity: 0;
+        transform: translateY(24px) scale(0.96);
+        pointer-events: none;
+        height: 0;
+        padding: 0;
+        overflow: hidden;
+        border: none;
+      }
+
+      .control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .control-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        letter-spacing: 0.03em;
+      }
+
+      .control-label span.val {
+        color: var(--accent-gold);
+        font-weight: 700;
+      }
+
+      /* Кастомные ползунки */
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        outline: none;
+        cursor: pointer;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--accent-gold);
+        box-shadow: 0 0 12px var(--accent-gold);
+        cursor: pointer;
+        transition: transform 0.2s ease;
+      }
+
+      input[type="range"]::-webkit-slider-thumb:hover {
+        transform: scale(1.22);
+      }
+
+      /* Кнопки действий в доке */
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .ctrl-btn {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: var(--text-main);
+        border-radius: var(--radius-md);
+        padding: 9px 12px;
+        font-family: var(--font-sans);
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: var(--transition-smooth);
+        white-space: nowrap;
+      }
+
+      .ctrl-btn:hover {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: var(--accent-gold);
+        transform: translateY(-2px);
+      }
+
+      .ctrl-btn.active {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 209, 102, 0.28),
+          rgba(157, 78, 221, 0.35)
+        );
+        border-color: var(--accent-gold);
+        color: #fff;
+        box-shadow: 0 0 16px rgba(255, 209, 102, 0.28);
+      }
+
+      /* ==========================================================================
+       5. МОДАЛЬНОЕ ОКНО ОТКРЫТОГО ПОДАРКА (GLASSMORPHISM CARD)
+       ========================================================================== */
+      .gift-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(3, 6, 18, 0.72);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+      }
+
+      .gift-modal-backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .gift-modal-card {
+        position: relative;
+        width: min(92vw, 490px);
+        background: linear-gradient(
+          160deg,
+          rgba(20, 27, 58, 0.92) 0%,
+          rgba(10, 14, 32, 0.96) 100%
+        );
+        border: 1px solid rgba(255, 209, 102, 0.45);
+        border-radius: 28px;
+        padding: 34px 28px 28px;
+        text-align: center;
+        box-shadow:
+          0 25px 70px rgba(0, 0, 0, 0.85),
+          0 0 50px rgba(255, 209, 102, 0.25);
+        transform: scale(0.78) translateY(30px);
+        transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        overflow: hidden;
+      }
+
+      .gift-modal-backdrop.open .gift-modal-card {
+        transform: scale(1) translateY(0);
+      }
+
+      .modal-glow-orb {
+        position: absolute;
+        top: -60px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 240px;
+        height: 160px;
+        background: radial-gradient(
+          circle,
+          rgba(255, 209, 102, 0.38) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+
+      .modal-gift-emoji {
+        font-size: 4.2rem;
+        line-height: 1;
+        margin-bottom: 14px;
+        display: inline-block;
+        filter: drop-shadow(0 8px 22px rgba(255, 209, 102, 0.5));
+        animation: bounceGift 2s ease-in-out infinite;
+      }
+
+      .modal-gift-tag {
+        display: inline-block;
+        padding: 5px 14px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 209, 102, 0.14);
+        border: 1px solid rgba(255, 209, 102, 0.35);
+        color: var(--accent-gold);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 12px;
+      }
+
+      .modal-gift-title {
+        font-family: var(--font-serif);
+        font-size: clamp(1.65rem, 3.5vw, 2.15rem);
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 14px;
+        line-height: 1.18;
+      }
+
+      .modal-gift-text {
+        font-size: 1rem;
+        line-height: 1.65;
+        color: #e2e8f0;
+        margin-bottom: 24px;
+        padding: 0 6px;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .modal-btn-primary {
+        padding: 13px 28px;
+        border-radius: var(--radius-pill);
+        border: none;
+        cursor: pointer;
+        font-family: var(--font-sans);
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #0f172a;
+        background: linear-gradient(
+          135deg,
+          #ffe8a3 0%,
+          #ffd166 60%,
+          #f59e0b 100%
+        );
+        box-shadow: 0 8px 25px rgba(255, 209, 102, 0.4);
+        transition: var(--transition-smooth);
+      }
+
+      .modal-btn-primary:hover {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 12px 32px rgba(255, 209, 102, 0.6);
+      }
+
+      .modal-btn-secondary {
+        padding: 13px 22px;
+        border-radius: var(--radius-pill);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        cursor: pointer;
+        font-family: var(--font-sans);
+        font-weight: 600;
+        font-size: 0.88rem;
+        transition: var(--transition-smooth);
+      }
+
+      .modal-btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.16);
+        border-color: var(--accent-cyan);
+      }
+
+      .modal-love-banner {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 0 auto 18px;
+        padding: 8px 18px;
+        border-radius: var(--radius-pill);
+        background: linear-gradient(
+          135deg,
+          rgba(255, 77, 141, 0.22),
+          rgba(255, 209, 102, 0.2)
+        );
+        border: 1px solid rgba(255, 77, 141, 0.5);
+        color: #ffe4e6;
+        font-weight: 700;
+        font-size: 0.92rem;
+        letter-spacing: 0.02em;
+        box-shadow: 0 0 22px rgba(255, 77, 141, 0.3);
+        animation: pulseScale 2.1s ease-in-out infinite;
+      }
+
+      /* Всплывающая подсказка / тост */
+      .toast-banner {
+        position: fixed;
+        top: 96px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-16px);
+        z-index: 40;
+        background: var(--glass-bg-strong);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--accent-gold);
+        color: #fff;
+        padding: 10px 22px;
+        border-radius: var(--radius-pill);
+        font-size: 0.84rem;
+        font-weight: 600;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.35s ease;
+        text-align: center;
+        max-width: 90vw;
+      }
+
+      .toast-banner.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* ==========================================================================
+       6. АНИМАЦИИ КЛЮЧЕВЫХ КАДРОВ
+       ========================================================================== */
+      @keyframes pulseFloat {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        50% {
+          transform: translateY(-4px) scale(1.08);
+        }
+      }
+
+      @keyframes bounceGift {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-3deg);
+        }
+        50% {
+          transform: translateY(-10px) rotate(3deg);
+        }
+      }
+
+      @keyframes gradientShift {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      @keyframes pulseScale {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      /* Адаптивность для мобильных экранов */
+      @media (max-width: 720px) {
+        .hud-top {
+          top: 12px;
+          left: 12px;
+          right: 12px;
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .title-card {
+          padding: 10px 16px;
+          max-width: 100%;
+        }
+        .title-sub {
+          display: none;
+        }
+        .status-cluster {
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .control-dock-wrapper {
+          bottom: 10px;
+        }
+        .control-dock {
+          padding: 10px 14px;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+        }
+        .control-dock .btn-row {
+          grid-column: 1 / -1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Главный контейнер интерактивной сцены -->
+    <div id="scene-container">
+      <canvas id="bg-canvas"></canvas>
+      <canvas id="main-canvas"></canvas>
+      <canvas id="fx-canvas"></canvas>
+    </div>
+
+    <!-- Верхний HUD: Заголовок и счётчик открытых подарков -->
+    <header class="hud-top">
+      <div class="title-card">
+        <div class="title-badge">✨ С Новым 2027 Годом ✨</div>
+        <h1 class="title-main">Новогоднее Волшебство</h1>
+        <p class="title-sub">
+          Нажимай на подарки под ёлкой, кликай по снеговику с короной или
+          запускай салюты в небе!
+        </p>
+      </div>
+
+      <div class="status-cluster">
+        <div
+          class="gift-tracker"
+          id="gift-tracker"
+          title="Нажимай на коробки под ёлкой"
+        >
+          <span class="gift-tracker-icon">🎁</span>
+          <span id="gift-counter-text">Подарки: 0 / 5</span>
+          <div class="gift-progress-dots" id="gift-dots">
+            <span class="gift-dot" data-idx="0"></span>
+            <span class="gift-dot" data-idx="1"></span>
+            <span class="gift-dot" data-idx="2"></span>
+            <span class="gift-dot" data-idx="3"></span>
+            <span class="gift-dot" data-idx="4"></span>
+          </div>
+        </div>
+
+        <button class="btn-finale" id="btn-super-finale" type="button">
+          🎆 Запустить Супер-Салют!
+        </button>
+      </div>
+    </header>
+
+    <!-- Информационный тост -->
+    <div class="toast-banner" id="toast-banner">
+      ✨ Нажми на любой подарок под ёлкой!
+    </div>
+
+    <!-- Нижняя панель управления атмосферой -->
+    <div class="control-dock-wrapper">
+      <button class="dock-toggle-btn" id="dock-toggle" type="button">
+        ⚙️ Пульт волшебства <span id="dock-arrow">▼</span>
+      </button>
+
+      <section
+        class="control-dock"
+        id="control-dock"
+        aria-label="Панель управления сценой"
+      >
+        <div class="control-group">
+          <label class="control-label" for="slider-snow">
+            <span>❄️ Снегопад</span>
+            <span class="val" id="val-snow">75%</span>
+          </label>
+          <input type="range" id="slider-snow" min="10" max="150" value="75" />
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="slider-wind">
+            <span>🌬️ Ветер и вьюга</span>
+            <span class="val" id="val-wind">Норма</span>
+          </label>
+          <input
+            type="range"
+            id="slider-wind"
+            min="-100"
+            max="100"
+            value="18"
+          />
+        </div>
+
+        <div class="btn-row">
+          <button
+            class="ctrl-btn"
+            id="btn-audio"
+            type="button"
+            title="Включить новогоднюю мелодию и звуки"
+          >
+            🔇 Музыка: Выкл
+          </button>
+          <button
+            class="ctrl-btn"
+            id="btn-garland"
+            type="button"
+            title="Сменить режим огоньков на ёлке"
+          >
+            💡 Огоньки: Мерцание
+          </button>
+          <button
+            class="ctrl-btn"
+            id="btn-theme"
+            type="button"
+            title="Сменить освещение сцены"
+          >
+            🎨 Атмосфера: Золото
+          </button>
+          <button
+            class="ctrl-btn"
+            id="btn-love"
+            type="button"
+            title="Отправить нежное признание и сердечки в небо"
+          >
+            ❤️ Признание
+          </button>
+          <button
+            class="ctrl-btn"
+            id="btn-firework"
+            type="button"
+            title="Запустить салют в небо"
+          >
+            🎇 Салют
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Модальное окно открытого подарка -->
+    <div
+      class="gift-modal-backdrop"
+      id="gift-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div class="gift-modal-card">
+        <div class="modal-glow-orb"></div>
+        <div class="modal-gift-emoji" id="modal-emoji">👑</div>
+        <div class="modal-gift-tag" id="modal-tag">Подарок №1</div>
+        <h2 class="modal-gift-title" id="modal-title">
+          Твой главный подарок — это Я!
+        </h2>
+        <div class="modal-love-banner" id="modal-love-banner">
+          ❤️ Я очень сильно тебя люблю! ❤️
+        </div>
+        <p class="modal-gift-text" id="modal-text">
+          И самое главное, что я хочу тебе сказать в этом году: я очень сильно
+          тебя люблю! Ты — моё самое большое новогоднее чудо.
+        </p>
+        <div class="modal-actions">
+          <button class="modal-btn-primary" id="modal-close-btn" type="button">
+            Забрать в сердечко ❤️
+          </button>
+          <button
+            class="modal-btn-secondary"
+            id="modal-salute-btn"
+            type="button"
+          >
+            💖 Салют в форме сердца!
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /**
+       * ============================================================================
+       * АРХИТЕКТУРА ДВИЖКА «НОВОГОДНЕЕ ВОЛШЕБСТВО»
+       * Модульный ООП-движок (60 FPS) с разделением слоёв:
+       * 1. ProceduralAudioEngine — синтез новогодней мелодии (Jingle Bells / Чайковский),
+       *    перезвона колокольчиков, вспышек фейерверков и магических аккордов.
+       * 2. AuroraAndSkyRenderer — звёздное небо, луна, северное сияние, горы и деревня.
+       * 3. SnowSystem — многослойный снег с эффектом боке, ветром и реакцией на курсор.
+       * 4. ChristmasTree — многоярусная ёлка с физикой покачивания, звездой и гирляндами.
+       * 5. RoyalSnowman — анимированный снеговик с золотой короной, шарфом и эмоциями.
+       * 6. GiftBoxManager — интерактивные коробки подарков под ёлкой с 3D-перспективой.
+       * 7. FireworkAndMagicSystem — салюты, конфетти и золотая пыльца за курсором.
+       * ============================================================================
+       */
+
+      "use strict";
+
+      /* --------------------------------------------------------------------------
+       УТИЛИТЫ МАТЕМАТИКИ И ЦВЕТА
+       -------------------------------------------------------------------------- */
+      const MathUtils = {
+        lerp: (a, b, t) => a + (b - a) * t,
+        clamp: (val, min, max) => Math.max(min, Math.min(max, val)),
+        rand: (min, max) => Math.random() * (max - min) + min,
+        randInt: (min, max) =>
+          Math.floor(Math.random() * (max - min + 1)) + min,
+        dist: (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1),
+        easeOutElastic: (x) => {
+          const c4 = (2 * Math.PI) / 3;
+          return x === 0
+            ? 0
+            : x === 1
+              ? 1
+              : Math.pow(2, -10 * x) * Math.sin((x * 10 - 0.75) * c4) + 1;
+        },
+        easeOutBack: (x) => {
+          const c1 = 1.70158;
+          const c3 = c1 + 1;
+          return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+        },
+      };
+
+      /* --------------------------------------------------------------------------
+       1. ПРОЦЕДУРНЫЙ АУДИО-ДВИЖОК (WEB AUDIO API)
+       -------------------------------------------------------------------------- */
+      class ProceduralAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = false;
+          this.masterGain = null;
+          this.melodyTimer = null;
+          this.noteIndex = 0;
+
+          // Мелодия "Jingle Bells" + волшебные переливы (частоты в Гц)
+          this.melody = [
+            { f: 659.25, d: 0.24 },
+            { f: 659.25, d: 0.24 },
+            { f: 659.25, d: 0.48 },
+            { f: 659.25, d: 0.24 },
+            { f: 659.25, d: 0.24 },
+            { f: 659.25, d: 0.48 },
+            { f: 659.25, d: 0.24 },
+            { f: 783.99, d: 0.24 },
+            { f: 523.25, d: 0.36 },
+            { f: 587.33, d: 0.14 },
+            { f: 659.25, d: 0.85 },
+            { f: 698.46, d: 0.24 },
+            { f: 698.46, d: 0.24 },
+            { f: 698.46, d: 0.36 },
+            { f: 698.46, d: 0.14 },
+            { f: 698.46, d: 0.24 },
+            { f: 659.25, d: 0.24 },
+            { f: 659.25, d: 0.24 },
+            { f: 659.25, d: 0.24 },
+            { f: 659.25, d: 0.24 },
+            { f: 587.33, d: 0.24 },
+            { f: 587.33, d: 0.24 },
+            { f: 659.25, d: 0.24 },
+            { f: 587.33, d: 0.48 },
+            { f: 783.99, d: 0.48 },
+          ];
+        }
+
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = 0.26;
+            this.masterGain.connect(this.ctx.destination);
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+        }
+
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) {
+            this.init();
+            this.startMelodyLoop();
+            this.playMagicalChime();
+          } else {
+            this.stopMelodyLoop();
+          }
+          return this.enabled;
+        }
+
+        playBellNote(freq, duration = 0.4, volume = 0.22) {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc1.type = "sine";
+          osc2.type = "triangle";
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + duration + 0.35);
+
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(this.masterGain);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + duration + 0.4);
+          osc2.stop(now + duration + 0.4);
+        }
+
+        startMelodyLoop() {
+          this.stopMelodyLoop();
+          const step = () => {
+            if (!this.enabled) return;
+            const note = this.melody[this.noteIndex % this.melody.length];
+            this.playBellNote(note.f, note.d, 0.14);
+            this.noteIndex++;
+            this.melodyTimer = setTimeout(step, note.d * 1050);
+          };
+          step();
+        }
+
+        stopMelodyLoop() {
+          if (this.melodyTimer) {
+            clearTimeout(this.melodyTimer);
+            this.melodyTimer = null;
+          }
+        }
+
+        playMagicalChime() {
+          if (!this.enabled) return;
+          this.init();
+          const chord = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+          chord.forEach((freq, idx) => {
+            setTimeout(() => this.playBellNote(freq, 0.55, 0.18), idx * 65);
+          });
+        }
+
+        playGiftOpenSound() {
+          if (!this.enabled) return;
+          this.init();
+          const arpeggio = [587.33, 739.99, 880.0, 1174.66, 1479.98, 1760.0];
+          arpeggio.forEach((freq, idx) => {
+            setTimeout(() => this.playBellNote(freq, 0.65, 0.24), idx * 55);
+          });
+        }
+
+        playFireworkBoom() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const bufferSize = this.ctx.sampleRate * 0.45;
+          const buffer = this.ctx.createBuffer(
+            1,
+            bufferSize,
+            this.ctx.sampleRate,
+          );
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] =
+              (Math.random() * 2 - 1) *
+              Math.exp(-i / (this.ctx.sampleRate * 0.12));
+          }
+
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(520, now);
+          filter.frequency.exponentialRampToValueAtTime(90, now + 0.4);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.32, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.masterGain);
+
+          noise.start(now);
+          noise.stop(now + 0.45);
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+       2. ФОНОВЫЙ РЕНДЕРЕР: ЗВЁЗДЫ, ЛУНА, СЕВЕРНОЕ СИЯНИЕ, ГОРЫ И ДЕРЕВУШКА
+       -------------------------------------------------------------------------- */
+      class AuroraAndSkyRenderer {
+        constructor(width, height) {
+          this.width = width;
+          this.height = height;
+          this.stars = [];
+          this.villageLights = [];
+          this.theme = "gold"; // 'gold' | 'neon' | 'aurora'
+          this.initStars();
+          this.initVillage();
+        }
+
+        resize(width, height) {
+          this.width = width;
+          this.height = height;
+          this.initStars();
+          this.initVillage();
+        }
+
+        initStars() {
+          const count = Math.min(
+            240,
+            Math.floor((this.width * this.height) / 5500),
+          );
+          this.stars = Array.from({ length: count }, () => ({
+            x: Math.random() * this.width,
+            y: Math.random() * (this.height * 0.68),
+            r: MathUtils.rand(0.6, 2.3),
+            phase: Math.random() * Math.PI * 2,
+            speed: MathUtils.rand(0.015, 0.05),
+            hue: Math.random() > 0.8 ? 45 : 210,
+          }));
+        }
+
+        initVillage() {
+          this.villageLights = [];
+          const houseCount = Math.max(5, Math.floor(this.width / 170));
+          for (let i = 0; i < houseCount; i++) {
+            const x =
+              (this.width / (houseCount + 1)) * (i + 1) +
+              MathUtils.rand(-35, 35);
+            const groundY = this.height * 0.77 + Math.sin(x * 0.004) * 14;
+            this.villageLights.push({
+              x,
+              y: groundY,
+              w: MathUtils.rand(26, 42),
+              h: MathUtils.rand(18, 28),
+              flickerOffset: Math.random() * 10,
+            });
+          }
+        }
+
+        render(ctx, time, mouseNormX) {
+          const w = this.width;
+          const h = this.height;
+
+          // 1. Градиент ночного неба в зависимости от выбранной атмосферы
+          const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.85);
+          if (this.theme === "neon") {
+            skyGrad.addColorStop(0, "#060318");
+            skyGrad.addColorStop(0.45, "#190a38");
+            skyGrad.addColorStop(0.85, "#2b1252");
+          } else if (this.theme === "aurora") {
+            skyGrad.addColorStop(0, "#020b18");
+            skyGrad.addColorStop(0.45, "#072238");
+            skyGrad.addColorStop(0.85, "#0d3b4c");
+          } else {
+            skyGrad.addColorStop(0, "#030614");
+            skyGrad.addColorStop(0.5, "#0a1432");
+            skyGrad.addColorStop(0.88, "#162447");
+          }
+          ctx.fillStyle = skyGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          // 2. Мерцающие звёзды
+          for (const s of this.stars) {
+            const alpha =
+              0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * 2.5 + s.phase));
+            ctx.beginPath();
+            ctx.arc(s.x - mouseNormX * 8, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `hsla(${s.hue}, 90%, 92%, ${alpha})`;
+            ctx.fill();
+          }
+
+          // 3. Северное сияние (плавные световые ленты)
+          this.drawAurora(ctx, time, mouseNormX);
+
+          // 4. Полная волшебная луна с мягким гало
+          const moonX = w * 0.16 - mouseNormX * 14;
+          const moonY = h * 0.17;
+          const moonR = Math.min(w, h) * 0.055;
+
+          const moonHalo = ctx.createRadialGradient(
+            moonX,
+            moonY,
+            moonR * 0.2,
+            moonX,
+            moonY,
+            moonR * 4.5,
+          );
+          moonHalo.addColorStop(0, "rgba(255, 248, 214, 0.38)");
+          moonHalo.addColorStop(0.4, "rgba(180, 215, 255, 0.12)");
+          moonHalo.addColorStop(1, "rgba(180, 215, 255, 0)");
+          ctx.fillStyle = moonHalo;
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, moonR * 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+          ctx.fillStyle = "#fff9db";
+          ctx.shadowColor = "#ffe8a3";
+          ctx.shadowBlur = 24;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // 5. Дальние заснеженные горы (параллакс)
+          this.drawMountainLayer(
+            ctx,
+            h * 0.76,
+            110,
+            0.0028,
+            "#0c1836",
+            mouseNormX * 16,
+          );
+          this.drawMountainLayer(
+            ctx,
+            h * 0.78,
+            75,
+            0.0045,
+            "#12224a",
+            mouseNormX * 26,
+          );
+
+          // 6. Уютная деревушка на горизонте со светящимися окошками
+          this.drawVillage(ctx, time, mouseNormX * 30);
+
+          // 7. Передние снежные холмы и сугробы
+          this.drawSnowGround(ctx, h);
+        }
+
+        drawAurora(ctx, time, parallaxX) {
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          const layers =
+            this.theme === "neon"
+              ? [
+                  "rgba(255, 77, 141, 0.16)",
+                  "rgba(0, 245, 212, 0.18)",
+                  "rgba(157, 78, 221, 0.16)",
+                ]
+              : [
+                  "rgba(0, 245, 212, 0.16)",
+                  "rgba(56, 189, 248, 0.14)",
+                  "rgba(167, 139, 250, 0.13)",
+                ];
+
+          layers.forEach((color, idx) => {
+            ctx.beginPath();
+            const baseY = this.height * (0.2 + idx * 0.06);
+            ctx.moveTo(0, baseY);
+            for (let x = 0; x <= this.width; x += 28) {
+              const wave1 = Math.sin(x * 0.003 + time * 0.6 + idx * 1.7) * 34;
+              const wave2 = Math.cos(x * 0.007 - time * 0.4 + idx) * 18;
+              ctx.lineTo(x, baseY + wave1 + wave2);
+            }
+            ctx.lineTo(this.width, baseY + 130);
+            ctx.lineTo(0, baseY + 130);
+            ctx.closePath();
+
+            const grad = ctx.createLinearGradient(
+              0,
+              baseY - 30,
+              0,
+              baseY + 125,
+            );
+            grad.addColorStop(0, "rgba(0,0,0,0)");
+            grad.addColorStop(0.45, color);
+            grad.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = grad;
+            ctx.fill();
+          });
+          ctx.restore();
+        }
+
+        drawMountainLayer(ctx, baseY, amp, freq, color, shiftX) {
+          ctx.beginPath();
+          ctx.moveTo(0, this.height);
+          for (let x = 0; x <= this.width + 20; x += 20) {
+            const nx = x + shiftX;
+            const y =
+              baseY -
+              Math.abs(Math.sin(nx * freq)) * amp -
+              Math.cos(nx * freq * 2.3) * (amp * 0.35);
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(this.width, this.height);
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.fill();
+        }
+
+        drawVillage(ctx, time, shiftX) {
+          for (const house of this.villageLights) {
+            const hx = house.x - shiftX;
+            const hy = house.y;
+            // Силуэт домика
+            ctx.fillStyle = "#091126";
+            ctx.fillRect(hx - house.w / 2, hy - house.h, house.w, house.h);
+
+            // Крыша со снегом
+            ctx.beginPath();
+            ctx.moveTo(hx - house.w * 0.62, hy - house.h);
+            ctx.lineTo(hx, hy - house.h - 13);
+            ctx.lineTo(hx + house.w * 0.62, hy - house.h);
+            ctx.closePath();
+            ctx.fillStyle = "#cbd5e1";
+            ctx.fill();
+
+            // Тёплые окна
+            const glow = 0.75 + 0.25 * Math.sin(time * 3 + house.flickerOffset);
+            ctx.fillStyle = `rgba(255, 209, 102, ${glow})`;
+            ctx.shadowColor = "#ffd166";
+            ctx.shadowBlur = 10;
+            ctx.fillRect(hx - house.w * 0.26, hy - house.h * 0.65, 6, 6);
+            ctx.fillRect(hx + house.w * 0.08, hy - house.h * 0.65, 6, 6);
+            ctx.shadowBlur = 0;
+          }
+        }
+
+        drawSnowGround(ctx, h) {
+          const w = this.width;
+          // Дальний сугроб
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          ctx.lineTo(0, h * 0.78);
+          ctx.bezierCurveTo(w * 0.3, h * 0.74, w * 0.68, h * 0.81, w, h * 0.76);
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          const backSnow = ctx.createLinearGradient(0, h * 0.74, 0, h);
+          backSnow.addColorStop(0, "#94a3b8");
+          backSnow.addColorStop(1, "#475569");
+          ctx.fillStyle = backSnow;
+          ctx.fill();
+
+          // Главная снежная поляна под ёлкой и снеговиком
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          ctx.lineTo(0, h * 0.83);
+          ctx.bezierCurveTo(
+            w * 0.28,
+            h * 0.79,
+            w * 0.72,
+            h * 0.85,
+            w,
+            h * 0.81,
+          );
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          const frontSnow = ctx.createLinearGradient(0, h * 0.79, 0, h);
+          frontSnow.addColorStop(0, "#f1f5f9");
+          frontSnow.addColorStop(0.45, "#cbd5e1");
+          frontSnow.addColorStop(1, "#64748b");
+          ctx.fillStyle = frontSnow;
+          ctx.fill();
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+       3. МНОГОСЛОЙНАЯ СИСТЕМА СНЕГОПАДА С ФИЗИКОЙ ВЕТРА И ОТТАЛКИВАНИЕМ ОТ МЫШИ
+       -------------------------------------------------------------------------- */
+      class SnowSystem {
+        constructor(width, height) {
+          this.width = width;
+          this.height = height;
+          this.flakes = [];
+          this.intensity = 75; // 10..150
+          this.wind = 0.4;
+          this.syncFlakeCount();
+        }
+
+        resize(width, height) {
+          this.width = width;
+          this.height = height;
+        }
+
+        setIntensity(val) {
+          this.intensity = val;
+          this.syncFlakeCount();
+        }
+
+        setWind(val) {
+          this.wind = val / 35; // Нормализуем -2.8 .. +2.8
+        }
+
+        syncFlakeCount() {
+          const target = Math.floor(
+            ((this.width * this.height) / 4200) * (this.intensity / 75),
+          );
+          const clampedTarget = MathUtils.clamp(target, 45, 520);
+
+          while (this.flakes.length < clampedTarget) {
+            this.flakes.push(this.createFlake(true));
+          }
+          if (this.flakes.length > clampedTarget) {
+            this.flakes.length = clampedTarget;
+          }
+        }
+
+        createFlake(randomY = false) {
+          // 3 слоя глубины: 0 - дальний мелкий, 1 - средний, 2 - крупный боке на переднем плане
+          const layerRoll = Math.random();
+          const layer = layerRoll < 0.55 ? 0 : layerRoll < 0.88 ? 1 : 2;
+
+          return {
+            x: Math.random() * this.width,
+            y: randomY ? Math.random() * this.height : -15,
+            r:
+              layer === 0
+                ? MathUtils.rand(1.1, 2.2)
+                : layer === 1
+                  ? MathUtils.rand(2.4, 4.2)
+                  : MathUtils.rand(5.5, 9.5),
+            vy:
+              layer === 0
+                ? MathUtils.rand(0.55, 1.1)
+                : layer === 1
+                  ? MathUtils.rand(1.1, 2.1)
+                  : MathUtils.rand(1.8, 3.0),
+            vx: 0,
+            swayFreq: MathUtils.rand(0.015, 0.04),
+            swayAmp: MathUtils.rand(0.4, 1.6),
+            phase: Math.random() * Math.PI * 2,
+            alpha:
+              layer === 0
+                ? MathUtils.rand(0.35, 0.65)
+                : layer === 1
+                  ? MathUtils.rand(0.65, 0.92)
+                  : MathUtils.rand(0.22, 0.42),
+            layer,
+          };
+        }
+
+        update(time, pointer) {
+          for (let i = 0; i < this.flakes.length; i++) {
+            const f = this.flakes[i];
+            const layerSpeedFactor =
+              f.layer === 0 ? 0.65 : f.layer === 1 ? 1.0 : 1.35;
+
+            f.y += f.vy;
+            f.x +=
+              this.wind * layerSpeedFactor +
+              Math.sin(time * 2 + f.phase) * f.swayAmp +
+              f.vx;
+            f.vx *= 0.93;
+
+            // Реакция снежинок на курсор/палец (лёгкий вихрь)
+            if (pointer.active) {
+              const dx = f.x - pointer.x;
+              const dy = f.y - pointer.y;
+              const d = Math.hypot(dx, dy);
+              if (d < 110 && d > 1) {
+                const force = (1 - d / 110) * 1.4;
+                f.vx += (dx / d) * force;
+                f.y += (dy / d) * force * 0.4;
+              }
+            }
+
+            // Зацикливание по границам экрана
+            if (f.y > this.height + 15) {
+              Object.assign(f, this.createFlake(false));
+            }
+            if (f.x > this.width + 20) f.x = -15;
+            if (f.x < -20) f.x = this.width + 15;
+          }
+        }
+
+        render(ctx) {
+          for (const f of this.flakes) {
+            ctx.beginPath();
+            if (f.layer === 2) {
+              // Эффект боке для крупных ближних снежинок
+              const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+              grad.addColorStop(0, `rgba(255, 255, 255, ${f.alpha})`);
+              grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+              ctx.fillStyle = grad;
+            } else {
+              ctx.fillStyle = `rgba(248, 250, 252, ${f.alpha})`;
+            }
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+       4. ГЛАВНАЯ НОВОГОДНЯЯ ЁЛКА СО ЗВЕЗДОЙ, ОГОНЬКАМИ И ШАРАМИ
+       -------------------------------------------------------------------------- */
+      class ChristmasTree {
+        constructor() {
+          this.x = 0;
+          this.baseY = 0;
+          this.height = 0;
+          this.width = 0;
+          this.garlandMode = 0; // 0: Мерцание, 1: Волна, 2: Радуга, 3: Тёплое золото
+          this.garlandModeNames = ["Мерцание", "Волна", "Радуга", "Золото"];
+          this.bulbs = [];
+          this.ornaments = [];
+          this.sparkles = [];
+          this.shakeImpulse = 0;
+          this.starPulse = 0;
+        }
+
+        layout(canvasW, canvasH) {
+          this.x = canvasW < 700 ? canvasW * 0.44 : canvasW * 0.47;
+          this.baseY = canvasH * 0.85;
+          this.height = Math.min(canvasH * 0.63, canvasW < 700 ? 430 : 540);
+          this.width = this.height * 0.66;
+          this.generateDecorations();
+        }
+
+        cycleGarlandMode() {
+          this.garlandMode =
+            (this.garlandMode + 1) % this.garlandModeNames.length;
+          return this.garlandModeNames[this.garlandMode];
+        }
+
+        triggerShake() {
+          this.shakeImpulse = 1.0;
+          this.starPulse = 1.0;
+        }
+
+        generateDecorations() {
+          this.bulbs = [];
+          this.ornaments = [];
+          this.sparkles = [];
+
+          const tiers = 6;
+          const palette = [
+            "#ff4d8d",
+            "#ffd166",
+            "#00f5d4",
+            "#ff6b6b",
+            "#a855f7",
+            "#38bdf8",
+          ];
+
+          // Генерация спиральных гирлянд с огоньками
+          const bulbCount = 68;
+          for (let i = 0; i < bulbCount; i++) {
+            const t = i / (bulbCount - 1); // 0 у верхушки -> 1 у низа
+            const yOffset = -this.height * (0.91 - t * 0.82);
+            const maxHalfW = this.width * 0.48 * (0.12 + t * 0.88);
+            const spiralAngle = t * Math.PI * 7.5;
+            const xOffset = Math.sin(spiralAngle) * maxHalfW * 0.88;
+
+            this.bulbs.push({
+              xOffset,
+              yOffset,
+              t,
+              color: palette[i % palette.length],
+              phase: i * 0.45,
+              radius: MathUtils.rand(3.4, 4.8),
+            });
+          }
+
+          // Генерация глянцевых ёлочных шаров
+          const ornamentColors = [
+            { main: "#ef4444", light: "#fca5a5" },
+            { main: "#f59e0b", light: "#fde68a" },
+            { main: "#ec4899", light: "#f9a8d4" },
+            { main: "#06b6d4", light: "#a5f3fc" },
+            { main: "#8b5cf6", light: "#ddd6fe" },
+          ];
+
+          for (let tier = 1; tier <= tiers; tier++) {
+            const countInTier = tier + 1;
+            const tierProgress = tier / tiers;
+            const yOffset = -this.height * (0.9 - tierProgress * 0.78);
+            const halfSpan = this.width * 0.44 * tierProgress;
+
+            for (let j = 0; j < countInTier; j++) {
+              const norm =
+                countInTier === 1 ? 0 : (j / (countInTier - 1)) * 2 - 1;
+              const xOffset = norm * halfSpan * 0.82 + MathUtils.rand(-8, 8);
+              const col = ornamentColors[(tier + j) % ornamentColors.length];
+              this.ornaments.push({
+                xOffset,
+                yOffset: yOffset + MathUtils.rand(-6, 8),
+                r: MathUtils.rand(7.5, 11.5),
+                color: col,
+                swingPhase: Math.random() * Math.PI * 2,
+              });
+            }
+          }
+
+          // Парящие волшебные искорки вокруг ёлки
+          for (let k = 0; k < 28; k++) {
+            this.sparkles.push({
+              angle: Math.random() * Math.PI * 2,
+              heightRatio: Math.random(),
+              radiusFactor: MathUtils.rand(0.45, 1.15),
+              speed: MathUtils.rand(0.5, 1.3),
+              size: MathUtils.rand(1.5, 3.4),
+            });
+          }
+        }
+
+        isPointInside(px, py) {
+          const topY = this.baseY - this.height;
+          if (py < topY - 35 || py > this.baseY) return false;
+          const progress = (py - topY) / this.height;
+          const halfW = this.width * 0.52 * Math.max(0.15, progress);
+          return Math.abs(px - this.x) <= halfW;
+        }
+
+        update(dt, windValue) {
+          this.shakeImpulse = Math.max(0, this.shakeImpulse - dt * 1.8);
+          this.starPulse = Math.max(0, this.starPulse - dt * 1.5);
+        }
+
+        render(ctx, time, windValue) {
+          const sway =
+            Math.sin(time * 1.6) * 6 +
+            windValue * 4 +
+            Math.sin(time * 26) * (this.shakeImpulse * 9);
+
+          ctx.save();
+
+          // Мягкое тёплое свечение на снегу под ёлкой
+          const groundGlow = ctx.createRadialGradient(
+            this.x,
+            this.baseY,
+            10,
+            this.x,
+            this.baseY,
+            this.width * 0.85,
+          );
+          groundGlow.addColorStop(0, "rgba(255, 209, 102, 0.26)");
+          groundGlow.addColorStop(0.6, "rgba(16, 185, 129, 0.10)");
+          groundGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = groundGlow;
+          ctx.beginPath();
+          ctx.ellipse(
+            this.x,
+            this.baseY + 4,
+            this.width * 0.82,
+            26,
+            0,
+            0,
+            Math.PI * 2,
+          );
+          ctx.fill();
+
+          // Ствол ёлки
+          const trunkW = this.width * 0.11;
+          const trunkH = this.height * 0.12;
+          const trunkGrad = ctx.createLinearGradient(
+            this.x - trunkW / 2,
+            0,
+            this.x + trunkW / 2,
+            0,
+          );
+          trunkGrad.addColorStop(0, "#2b1810");
+          trunkGrad.addColorStop(0.5, "#4a2c1d");
+          trunkGrad.addColorStop(1, "#1e100a");
+          ctx.fillStyle = trunkGrad;
+          ctx.fillRect(
+            this.x - trunkW / 2,
+            this.baseY - trunkH * 0.6,
+            trunkW,
+            trunkH * 0.75,
+          );
+
+          // 6 пышных ярусов хвои с заснеженными кончиками ветвей
+          const tiers = 6;
+          for (let i = tiers - 1; i >= 0; i--) {
+            const tTop = i / tiers;
+            const tBot = (i + 1.28) / tiers;
+            const tierSwayTop = sway * (1 - tTop);
+            const tierSwayBot = sway * (1 - Math.min(1, tBot));
+
+            const yTop = this.baseY - this.height * (0.94 - tTop * 0.82);
+            const yBot =
+              this.baseY - this.height * (0.94 - Math.min(1.03, tBot) * 0.84);
+            const halfW = this.width * 0.52 * (0.18 + ((i + 1) / tiers) * 0.82);
+
+            const xTop = this.x + tierSwayTop;
+            const xBotCenter = this.x + tierSwayBot;
+
+            // Основная хвоя яруса
+            const pineGrad = ctx.createLinearGradient(
+              xTop,
+              yTop,
+              xBotCenter,
+              yBot,
+            );
+            pineGrad.addColorStop(0, "#15803d");
+            pineGrad.addColorStop(0.55, "#065f46");
+            pineGrad.addColorStop(1, "#022c22");
+
+            ctx.beginPath();
+            ctx.moveTo(xTop, yTop);
+            ctx.quadraticCurveTo(
+              xBotCenter - halfW * 0.55,
+              (yTop + yBot) * 0.52,
+              xBotCenter - halfW,
+              yBot,
+            );
+            // Волнистый нижний край лапника
+            const scallops = 5;
+            for (let s = 0; s < scallops; s++) {
+              const sx1 = xBotCenter - halfW + halfW * 2 * (s / scallops);
+              const sx2 = xBotCenter - halfW + halfW * 2 * ((s + 1) / scallops);
+              const midX = (sx1 + sx2) / 2;
+              ctx.quadraticCurveTo(midX, yBot + 11, sx2, yBot);
+            }
+            ctx.quadraticCurveTo(
+              xBotCenter + halfW * 0.55,
+              (yTop + yBot) * 0.52,
+              xTop,
+              yTop,
+            );
+            ctx.closePath();
+            ctx.fillStyle = pineGrad;
+            ctx.fill();
+
+            // Лёгкая снежная припорошенность на краях ветвей
+            ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+
+          // Тонкая нить гирлянды
+          ctx.beginPath();
+          this.bulbs.forEach((b, idx) => {
+            const factor = Math.abs(b.yOffset) / this.height;
+            const bx = this.x + b.xOffset + sway * factor;
+            const by = this.baseY + b.yOffset;
+            if (idx === 0) ctx.moveTo(bx, by);
+            else ctx.lineTo(bx, by);
+          });
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+
+          // Ёлочные шары
+          for (const orb of this.ornaments) {
+            const factor = Math.abs(orb.yOffset) / this.height;
+            const swing =
+              Math.sin(time * 2.5 + orb.swingPhase) *
+              (1.8 + this.shakeImpulse * 6);
+            const ox = this.x + orb.xOffset + sway * factor + swing;
+            const oy = this.baseY + orb.yOffset;
+
+            const grad = ctx.createRadialGradient(
+              ox - orb.r * 0.32,
+              oy - orb.r * 0.32,
+              orb.r * 0.1,
+              ox,
+              oy,
+              orb.r,
+            );
+            grad.addColorStop(0, orb.color.light);
+            grad.addColorStop(0.55, orb.color.main);
+            grad.addColorStop(1, "#1e1b4b");
+
+            ctx.beginPath();
+            ctx.arc(ox, oy, orb.r, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Блик на шаре
+            ctx.beginPath();
+            ctx.arc(
+              ox - orb.r * 0.32,
+              oy - orb.r * 0.32,
+              orb.r * 0.24,
+              0,
+              Math.PI * 2,
+            );
+            ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+            ctx.fill();
+          }
+
+          // Светящиеся огоньки гирлянды (4 режима!)
+          for (let i = 0; i < this.bulbs.length; i++) {
+            const b = this.bulbs[i];
+            const factor = Math.abs(b.yOffset) / this.height;
+            const bx = this.x + b.xOffset + sway * factor;
+            const by = this.baseY + b.yOffset;
+
+            let intensity = 1;
+            let color = b.color;
+
+            if (this.garlandMode === 0) {
+              // Мерцание
+              intensity =
+                0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * 4.5 + b.phase));
+            } else if (this.garlandMode === 1) {
+              // Бегущая волна сверху вниз
+              intensity =
+                0.25 + 0.75 * (0.5 + 0.5 * Math.sin(time * 6 - b.t * 14));
+            } else if (this.garlandMode === 2) {
+              // Радужный перелив
+              const hue = (time * 90 + i * 16) % 360;
+              color = `hsl(${hue}, 95%, 62%)`;
+              intensity = 0.85 + 0.15 * Math.sin(time * 5 + i);
+            } else {
+              // Классическое тёплое золото
+              color = "#ffd166";
+              intensity = 0.55 + 0.45 * Math.sin(time * 3.2 + b.phase);
+            }
+
+            ctx.save();
+            ctx.globalAlpha = intensity;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(bx, by, b.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Яркая сердцевина огонька
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(bx, by, b.radius * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Вифлеемская / Новогодняя золотая звезда на макушке
+          const starX = this.x + sway;
+          const starY = this.baseY - this.height * 0.96;
+          this.drawTopStar(ctx, starX, starY, time);
+
+          // Волшебные летающие искорки вокруг дерева
+          for (const sp of this.sparkles) {
+            const curAngle = sp.angle + time * sp.speed;
+            const yPos =
+              this.baseY - this.height * (0.1 + sp.heightRatio * 0.85);
+            const coneR =
+              this.width * 0.48 * (1 - sp.heightRatio * 0.82) * sp.radiusFactor;
+            const sx =
+              this.x + Math.cos(curAngle) * coneR + sway * sp.heightRatio;
+            const sy = yPos + Math.sin(curAngle) * 8;
+            const alpha = 0.4 + 0.6 * Math.sin(time * 4 + sp.angle * 3);
+
+            ctx.fillStyle = `rgba(255, 240, 168, ${Math.max(0, alpha)})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, sp.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+
+        drawTopStar(ctx, x, y, time) {
+          const pulse = 1 + 0.1 * Math.sin(time * 3.8) + this.starPulse * 0.28;
+          const outerR = 26 * pulse;
+          const innerR = 11 * pulse;
+
+          ctx.save();
+          ctx.translate(x, y);
+
+          // Внешнее сияющее гало
+          const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, outerR * 2.8);
+          halo.addColorStop(0, "rgba(255, 243, 176, 0.85)");
+          halo.addColorStop(0.45, "rgba(255, 209, 102, 0.32)");
+          halo.addColorStop(1, "rgba(255, 209, 102, 0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(0, 0, outerR * 2.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Вращающиеся лучи света
+          ctx.save();
+          ctx.rotate(time * 0.35);
+          ctx.strokeStyle = "rgba(255, 240, 168, 0.35)";
+          ctx.lineWidth = 1.6;
+          for (let r = 0; r < 8; r++) {
+            ctx.rotate(Math.PI / 4);
+            ctx.beginPath();
+            ctx.moveTo(0, -outerR * 1.65);
+            ctx.lineTo(0, outerR * 1.65);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Объёмная 5-конечная звезда
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const rad = i % 2 === 0 ? outerR : innerR;
+            const angle = (i * Math.PI) / 5 - Math.PI / 2;
+            const px = Math.cos(angle) * rad;
+            const py = Math.sin(angle) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+
+          const starGrad = ctx.createLinearGradient(
+            -outerR,
+            -outerR,
+            outerR,
+            outerR,
+          );
+          starGrad.addColorStop(0, "#ffffff");
+          starGrad.addColorStop(0.45, "#ffd166");
+          starGrad.addColorStop(1, "#d97706");
+
+          ctx.fillStyle = starGrad;
+          ctx.shadowColor = "#ffd166";
+          ctx.shadowBlur = 22;
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+       5. КОРОНОВАННЫЙ СНЕГОВИК («СНЕГОВИК С КОРОНОЙ»)
+       -------------------------------------------------------------------------- */
+      class RoyalSnowman {
+        constructor() {
+          this.x = 0;
+          this.baseY = 0;
+          this.scale = 1;
+          this.waveTimer = 0;
+          this.crownSparkle = 0;
+          this.blinkTimer = 0;
+        }
+
+        layout(canvasW, canvasH, tree) {
+          if (canvasW < 700) {
+            this.x = canvasW * 0.8;
+            this.baseY = canvasH * 0.84;
+            this.scale = Math.min(0.82, canvasW / 540);
+          } else {
+            this.x = tree.x + tree.width * 0.56 + 65;
+            this.baseY = canvasH * 0.855;
+            this.scale = Math.min(1.12, canvasH / 760);
+          }
+        }
+
+        triggerReaction() {
+          this.waveTimer = 2.2;
+          this.crownSparkle = 1.0;
+        }
+
+        isPointInside(px, py) {
+          const dx = px - this.x;
+          const dy = py - (this.baseY - 95 * this.scale);
+          return Math.hypot(dx, dy) <= 78 * this.scale;
+        }
+
+        update(dt) {
+          this.waveTimer = Math.max(0, this.waveTimer - dt);
+          this.crownSparkle = Math.max(0, this.crownSparkle - dt * 0.9);
+          this.blinkTimer += dt;
+        }
+
+        render(ctx, time, windValue) {
+          ctx.save();
+          ctx.translate(this.x, this.baseY);
+          ctx.scale(this.scale, this.scale);
+
+          // Дыхание и лёгкое покачивание
+          const bob = Math.sin(time * 2.4) * 2.5;
+          const tilt =
+            Math.sin(time * 1.5) * 0.035 +
+            (this.waveTimer > 0 ? Math.sin(time * 14) * 0.05 : 0);
+
+          // Тень на снегу
+          ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+          ctx.beginPath();
+          ctx.ellipse(0, 4, 58, 13, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.rotate(tilt);
+
+          // --- Нижний снежный ком ---
+          this.drawSnowBall(ctx, 0, -42, 48);
+
+          // --- Средний снежный ком ---
+          const midY = -108 + bob * 0.6;
+          this.drawSnowBall(ctx, 0, midY, 36);
+
+          // Угольные пуговицы
+          [-12, 4, 20].forEach((offsetY) => {
+            ctx.beginPath();
+            ctx.arc(0, midY + offsetY, 3.6, 0, Math.PI * 2);
+            ctx.fillStyle = "#1e293b";
+            ctx.fill();
+          });
+
+          // --- Руки-веточки (машут при клике!) ---
+          const waveAngle =
+            this.waveTimer > 0
+              ? -0.85 + Math.sin(time * 16) * 0.45
+              : -0.25 + Math.sin(time * 2.1) * 0.08;
+
+          // Левая рука
+          this.drawBranchArm(
+            ctx,
+            -31,
+            midY - 6,
+            -1,
+            -0.3 + Math.cos(time * 2) * 0.07,
+          );
+          // Правая рука (приветственная)
+          this.drawBranchArm(ctx, 31, midY - 6, 1, waveAngle);
+
+          // --- Уютный полосатый шарф ---
+          const neckY = -140 + bob * 0.8;
+          ctx.fillStyle = "#e11d48";
+          ctx.beginPath();
+          ctx.roundRect(-27, neckY - 6, 54, 14, 7);
+          ctx.fill();
+
+          // Развевающийся хвост шарфа
+          const scarfSway = Math.sin(time * 4.5) * 6 + windValue * 8;
+          ctx.save();
+          ctx.translate(16, neckY + 4);
+          ctx.rotate(0.15 + scarfSway * 0.015);
+          ctx.fillStyle = "#be123c";
+          ctx.beginPath();
+          ctx.roundRect(-6, 0, 14, 38, 5);
+          ctx.fill();
+          // Золотые полоски на шарфе
+          ctx.fillStyle = "#ffd166";
+          ctx.fillRect(-6, 10, 14, 4);
+          ctx.fillRect(-6, 24, 14, 4);
+          ctx.restore();
+
+          // --- Голова снеговика ---
+          const headY = -168 + bob;
+          this.drawSnowBall(ctx, 0, headY, 27);
+
+          // Румяные щёчки
+          ctx.fillStyle = "rgba(251, 113, 133, 0.42)";
+          ctx.beginPath();
+          ctx.ellipse(-13, headY + 4, 6, 4, 0, 0, Math.PI * 2);
+          ctx.ellipse(13, headY + 4, 6, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Глаза-угольки с живым бликом и морганием
+          const isBlinking = this.blinkTimer % 4.5 > 4.32;
+          [-9, 9].forEach((ex) => {
+            ctx.fillStyle = "#0f172a";
+            ctx.beginPath();
+            if (isBlinking) {
+              ctx.ellipse(ex, headY - 6, 3.6, 0.8, 0, 0, Math.PI * 2);
+            } else {
+              ctx.arc(ex, headY - 6, 3.4, 0, Math.PI * 2);
+            }
+            ctx.fill();
+            if (!isBlinking) {
+              ctx.fillStyle = "#ffffff";
+              ctx.beginPath();
+              ctx.arc(ex - 1, headY - 7.2, 1.1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+
+          // Нос-морковка
+          const carrotGrad = ctx.createLinearGradient(0, headY, 24, headY + 4);
+          carrotGrad.addColorStop(0, "#fb923c");
+          carrotGrad.addColorStop(1, "#ea580c");
+          ctx.fillStyle = carrotGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, headY - 2);
+          ctx.lineTo(23, headY + 2);
+          ctx.lineTo(0, headY + 5);
+          ctx.closePath();
+          ctx.fill();
+
+          // Добрая улыбка из угольков
+          for (let m = -2; m <= 2; m++) {
+            const mx = m * 4.5;
+            const my = headY + 11 - Math.abs(m) * 1.1;
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath();
+            ctx.arc(mx, my, 1.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // --- РОСКОШНАЯ ЗОЛОТАЯ КОРОНА НА ГОЛОВЕ ---
+          this.drawRoyalCrown(ctx, 0, headY - 25, time);
+
+          ctx.restore();
+        }
+
+        drawSnowBall(ctx, x, y, r) {
+          const grad = ctx.createRadialGradient(
+            x - r * 0.3,
+            y - r * 0.35,
+            r * 0.12,
+            x,
+            y,
+            r,
+          );
+          grad.addColorStop(0, "#ffffff");
+          grad.addColorStop(0.72, "#e2e8f0");
+          grad.addColorStop(1, "#94a3b8");
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        drawBranchArm(ctx, startX, startY, dir, angle) {
+          ctx.save();
+          ctx.translate(startX, startY);
+          ctx.rotate(angle);
+          ctx.strokeStyle = "#5c3a21";
+          ctx.lineWidth = 4.2;
+          ctx.lineCap = "round";
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(dir * 36, -12);
+          // Пальчики-веточки
+          ctx.moveTo(dir * 26, -8);
+          ctx.lineTo(dir * 35, -21);
+          ctx.moveTo(dir * 29, -9);
+          ctx.lineTo(dir * 41, -4);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        drawRoyalCrown(ctx, x, y, time) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(-0.06);
+
+          // Королевское золотое сияние вокруг короны
+          const glowRadius =
+            38 + this.crownSparkle * 22 + Math.sin(time * 4) * 3;
+          const crownGlow = ctx.createRadialGradient(
+            0,
+            -10,
+            4,
+            0,
+            -10,
+            glowRadius,
+          );
+          crownGlow.addColorStop(0, "rgba(255, 209, 102, 0.55)");
+          crownGlow.addColorStop(1, "rgba(255, 209, 102, 0)");
+          ctx.fillStyle = crownGlow;
+          ctx.beginPath();
+          ctx.arc(0, -10, glowRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Основание и зубцы короны
+          const goldGrad = ctx.createLinearGradient(-22, -24, 22, 4);
+          goldGrad.addColorStop(0, "#fff0a8");
+          goldGrad.addColorStop(0.5, "#ffd166");
+          goldGrad.addColorStop(1, "#b45309");
+
+          ctx.fillStyle = goldGrad;
+          ctx.strokeStyle = "#fef08a";
+          ctx.lineWidth = 1.4;
+
+          ctx.beginPath();
+          ctx.moveTo(-20, 4);
+          ctx.lineTo(-23, -15);
+          ctx.lineTo(-11, -6);
+          ctx.lineTo(0, -22);
+          ctx.lineTo(11, -6);
+          ctx.lineTo(23, -15);
+          ctx.lineTo(20, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Жемчужины на вершинах зубцов
+          [
+            [-23, -16],
+            [0, -23],
+            [23, -16],
+          ].forEach(([px, py]) => {
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Драгоценные камни (рубин по центру, сапфиры по бокам)
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath();
+          ctx.arc(0, -3, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#06b6d4";
+          ctx.beginPath();
+          ctx.arc(-11, -1, 2.3, 0, Math.PI * 2);
+          ctx.arc(11, -1, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Сверкающий блик на короне
+          const glintScale = 0.6 + 0.4 * Math.sin(time * 5);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(6, -13, 2 * glintScale, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+       6. ИНТЕРАКТИВНЫЕ ПОДАРКИ ПОД ЁЛКОЙ («ТВОЙ ПОДАРОК — ЭТО Я!»)
+       -------------------------------------------------------------------------- */
+      class GiftBoxManager {
+        constructor() {
+          this.gifts = [
+            {
+              id: 0,
+              emoji: "👑",
+              tag: "Главный Сюрприз • №1",
+              loveBadge: "❤️ Я очень сильно тебя люблю! ❤️",
+              title: "Твой главный подарок — это Я! ✨",
+              text: "И самое главное, что я хочу тебе сказать в этом году: я очень сильно тебя люблю! Ты — моё самое большое новогоднее чудо, без возврата и обмена, с пожизненной гарантией на тепло и заботу.",
+              boxColor: "#e11d48",
+              boxDark: "#9f1239",
+              ribbonColor: "#ffd166",
+              relX: -0.34,
+              relY: 0.015,
+              w: 54,
+              h: 46,
+              opened: false,
+              lidOffset: 0,
+              bouncePhase: 0.2,
+            },
+            {
+              id: 1,
+              emoji: "💚",
+              tag: "Изумрудное Признание • №2",
+              loveBadge: "💖 Я люблю тебя больше всех звёзд! 💖",
+              title: "Бесконечная любовь и тепло",
+              text: "Я люблю тебя больше, чем все звёзды на этом зимнем небе и все огоньки на этой ёлке. Спасибо, что ты есть в моей жизни и делаешь её такой счастливой!",
+              boxColor: "#059669",
+              boxDark: "#065f46",
+              ribbonColor: "#ffd166",
+              relX: -0.17,
+              relY: 0.032,
+              w: 62,
+              h: 50,
+              opened: false,
+              lidOffset: 0,
+              bouncePhase: 1.4,
+            },
+            {
+              id: 2,
+              emoji: "💙",
+              tag: "Сапфировое Сердце • №3",
+              loveBadge: "❤️ Моё сердце навсегда твоё ❤️",
+              title: "Моё сердце — твоё",
+              text: "С Новым годом, моё счастье! Я люблю тебя всей душой, сегодня, завтра и каждый день нового года. Пусть каждая минута рядом со мной согревает тебя.",
+              boxColor: "#0284c7",
+              boxDark: "#075985",
+              ribbonColor: "#ffd166",
+              relX: 0.01,
+              relY: 0.04,
+              w: 58,
+              h: 48,
+              opened: false,
+              lidOffset: 0,
+              bouncePhase: 2.5,
+            },
+            {
+              id: 3,
+              emoji: "💜",
+              tag: "Розово-Золотая Сказка • №4",
+              loveBadge: "✨ Я тебя люблю! Ты — моё чудо ✨",
+              title: "Ты — моё вдохновение",
+              text: "Рядом с тобой каждый день как настоящая зимняя сказка. Я тебя люблю и очень хочу, чтобы в новом году сбылись все твои самые заветные мечты!",
+              boxColor: "#9333ea",
+              boxDark: "#581c87",
+              ribbonColor: "#fbcfe8",
+              relX: 0.19,
+              relY: 0.028,
+              w: 52,
+              h: 44,
+              opened: false,
+              lidOffset: 0,
+              bouncePhase: 3.7,
+            },
+            {
+              id: 4,
+              emoji: "👑",
+              tag: "Королевский Секрет • №5",
+              loveBadge: "❤️ Я люблю тебя сильнее всех на свете! ❤️",
+              title: "Секрет от Снеговика-Короля",
+              text: "Его Величество Снеговик в золотой короне официально подтверждает: я люблю тебя сильнее всех на свете! Пусть наша любовь согревает даже в самые сильные морозы.",
+              boxColor: "#d97706",
+              boxDark: "#92400e",
+              ribbonColor: "#fff1f2",
+              relX: 0.35,
+              relY: 0.012,
+              w: 50,
+              h: 42,
+              opened: false,
+              lidOffset: 0,
+              bouncePhase: 4.9,
+            },
+          ];
+          this.hoveredId = -1;
+        }
+
+        getScreenRect(gift, tree, isMobile) {
+          const scale = isMobile ? 0.82 : 1.0;
+          const span = isMobile ? tree.width * 1.15 : tree.width * 1.05;
+          const gx = tree.x + gift.relX * span;
+          const gy = tree.baseY + gift.relY * tree.height + 6;
+          const gw = gift.w * scale;
+          const gh = gift.h * scale;
+          return { x: gx, y: gy, w: gw, h: gh };
+        }
+
+        hitTest(px, py, tree, isMobile) {
+          for (let i = this.gifts.length - 1; i >= 0; i--) {
+            const g = this.gifts[i];
+            const r = this.getScreenRect(g, tree, isMobile);
+            if (
+              px >= r.x - r.w * 0.6 &&
+              px <= r.x + r.w * 0.6 &&
+              py >= r.y - r.h * 1.25 &&
+              py <= r.y + r.h * 0.25
+            ) {
+              return g;
+            }
+          }
+          return null;
+        }
+
+        updateHover(px, py, tree, isMobile) {
+          const hit = this.hitTest(px, py, tree, isMobile);
+          this.hoveredId = hit ? hit.id : -1;
+          return Boolean(hit);
+        }
+
+        update(dt) {
+          for (const g of this.gifts) {
+            if (g.opened && g.lidOffset < 1) {
+              g.lidOffset = Math.min(1, g.lidOffset + dt * 2.8);
+            }
+          }
+        }
+
+        getOpenedCount() {
+          return this.gifts.filter((g) => g.opened).length;
+        }
+
+        render(ctx, time, tree, isMobile) {
+          for (const g of this.gifts) {
+            const rect = this.getScreenRect(g, tree, isMobile);
+            const isHovered = this.hoveredId === g.id;
+            const idleBounce = g.opened
+              ? 0
+              : Math.abs(Math.sin(time * 2.8 + g.bouncePhase)) * 4.5;
+            const hoverScale = isHovered ? 1.1 : 1.0;
+
+            ctx.save();
+            ctx.translate(rect.x, rect.y - idleBounce);
+            ctx.scale(hoverScale, hoverScale);
+
+            // Тень под коробкой
+            ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
+            ctx.beginPath();
+            ctx.ellipse(0, 3, rect.w * 0.56, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Волшебное свечение для нераспакованных или наведённых подарков
+            if (!g.opened || isHovered) {
+              const aura = ctx.createRadialGradient(
+                0,
+                -rect.h * 0.5,
+                4,
+                0,
+                -rect.h * 0.5,
+                rect.w * 0.95,
+              );
+              aura.addColorStop(
+                0,
+                isHovered
+                  ? "rgba(255, 209, 102, 0.55)"
+                  : "rgba(255, 209, 102, 0.22)",
+              );
+              aura.addColorStop(1, "rgba(255, 209, 102, 0)");
+              ctx.fillStyle = aura;
+              ctx.beginPath();
+              ctx.arc(0, -rect.h * 0.5, rect.w * 0.95, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            const hw = rect.w / 2;
+            const h = rect.h;
+
+            // Основной корпус коробки
+            const bodyGrad = ctx.createLinearGradient(-hw, -h, hw, 0);
+            bodyGrad.addColorStop(0, g.boxColor);
+            bodyGrad.addColorStop(1, g.boxDark);
+            ctx.fillStyle = bodyGrad;
+            ctx.beginPath();
+            ctx.roundRect(-hw, -h, rect.w, h, 6);
+            ctx.fill();
+
+            // Вертикальная лента на корпусе
+            ctx.fillStyle = g.ribbonColor;
+            ctx.fillRect(-5, -h, 10, h);
+
+            // Крышка коробки (приподнимается и отлетает вбок при открытии)
+            ctx.save();
+            const lidLift = MathUtils.easeOutBack(g.lidOffset);
+            ctx.translate(lidLift * 14, -h - lidLift * 16);
+            ctx.rotate(lidLift * 0.32);
+
+            ctx.fillStyle = g.boxColor;
+            ctx.strokeStyle = "rgba(255,255,255,0.25)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(-hw - 3, -9, rect.w + 6, 11, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Лента на крышке
+            ctx.fillStyle = g.ribbonColor;
+            ctx.fillRect(-5, -9, 10, 11);
+
+            // Пышный бант сверху
+            ctx.fillStyle = g.ribbonColor;
+            ctx.beginPath();
+            ctx.ellipse(-8, -12, 8, 4.5, -0.35, 0, Math.PI * 2);
+            ctx.ellipse(8, -12, 8, 4.5, 0.35, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(0, -11, 3.6, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+            ctx.restore();
+
+            // Маленькая бирка-индикатор (✨ если закрыт, ✓ если открыт)
+            ctx.font = "bold 11px Montserrat, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText(g.opened ? "✓" : "✨", 0, -h * 0.45 + 4);
+
+            ctx.restore();
+          }
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+       7. ФЕЙЕРВЕРКИ, КОНФЕТТИ И ВОЛШЕБНЫЙ СЛЕД КУРСОРА
+       -------------------------------------------------------------------------- */
+      class FireworkAndMagicSystem {
+        constructor() {
+          this.rockets = [];
+          this.particles = [];
+          this.cursorTrail = [];
+          this.floatingHearts = [];
+          this.floatingLoveNotes = [];
+          this.skyBanner = null;
+          this.lovePhrases = [
+            "Я люблю тебя ❤️",
+            "Ты моё чудо ✨",
+            "С Новым годом, любимая! 💖",
+            "Моё сердце рядом с тобой ❤️",
+            "Ты лучше всех на свете! 🌟",
+            "Я так сильно тебя люблю 💕",
+            "Ты моё самое главное счастье ✨",
+          ];
+          this.phraseIdx = 0;
+        }
+
+        launchFirework(startX, startY, targetX, targetY, isHeart = false) {
+          const hues = isHeart ? [338, 350, 15] : [45, 330, 175, 275, 15, 195];
+          const hue = hues[MathUtils.randInt(0, hues.length - 1)];
+          this.rockets.push({
+            x: startX,
+            y: startY,
+            tx: targetX,
+            ty: targetY,
+            vx: (targetX - startX) * 0.032,
+            vy: (targetY - startY) * 0.032,
+            hue,
+            isHeart,
+            trail: [],
+          });
+        }
+
+        explode(x, y, hue, count = 68) {
+          for (let i = 0; i < count; i++) {
+            const angle =
+              (Math.PI * 2 * i) / count + MathUtils.rand(-0.08, 0.08);
+            const speed = MathUtils.rand(1.6, 6.4);
+            this.particles.push({
+              x,
+              y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              alpha: 1,
+              decay: MathUtils.rand(0.013, 0.025),
+              hue: (hue + MathUtils.randInt(-22, 22) + 360) % 360,
+              size: MathUtils.rand(1.8, 3.6),
+              gravity: 0.065,
+              isConfetti: false,
+            });
+          }
+        }
+
+        explodeHeart(x, y, scale = 1.0) {
+          const points = 96;
+          for (let i = 0; i < points; i++) {
+            const t = (Math.PI * 2 * i) / points;
+            // Параметрическое уравнение классического сердца
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(
+              13 * Math.cos(t) -
+              5 * Math.cos(2 * t) -
+              2 * Math.cos(3 * t) -
+              Math.cos(4 * t)
+            );
+            const speedFactor = 0.28 * scale;
+
+            this.particles.push({
+              x,
+              y,
+              vx: hx * speedFactor + MathUtils.rand(-0.18, 0.18),
+              vy: hy * speedFactor + MathUtils.rand(-0.18, 0.18),
+              alpha: 1,
+              decay: MathUtils.rand(0.0085, 0.014),
+              hue: i % 3 === 0 ? 45 : MathUtils.randInt(332, 355),
+              size: MathUtils.rand(2.4, 4.4),
+              gravity: 0.028,
+              isConfetti: false,
+            });
+          }
+          this.burstHearts(x, y, 16);
+        }
+
+        burstHearts(x, y, count = 14) {
+          const colors = [
+            "#ff4d8d",
+            "#fb7185",
+            "#f43f5e",
+            "#ffd166",
+            "#f472b6",
+          ];
+          for (let i = 0; i < count; i++) {
+            this.floatingHearts.push({
+              x: x + MathUtils.rand(-24, 24),
+              y: y + MathUtils.rand(-12, 12),
+              vx: MathUtils.rand(-1.8, 1.8),
+              vy: MathUtils.rand(-3.6, -1.5),
+              size: MathUtils.rand(10, 20),
+              alpha: 1,
+              decay: MathUtils.rand(0.008, 0.015),
+              swayPhase: Math.random() * Math.PI * 2,
+              color: colors[i % colors.length],
+            });
+          }
+        }
+
+        spawnLoveNote(x, y, customPhrase = null) {
+          const text =
+            customPhrase ||
+            this.lovePhrases[this.phraseIdx % this.lovePhrases.length];
+          if (!customPhrase) this.phraseIdx++;
+
+          this.floatingLoveNotes.push({
+            x: MathUtils.clamp(x, 140, window.innerWidth - 140),
+            y: MathUtils.clamp(y, 130, window.innerHeight - 130),
+            vy: -0.85,
+            alpha: 0,
+            life: 0,
+            maxLife: 3.4,
+            text,
+            scale: 0.75,
+          });
+          this.burstHearts(x, y, 10);
+        }
+
+        showSkyLoveBanner(text = "Я люблю тебя! С Новым годом! ❤️") {
+          this.skyBanner = {
+            text,
+            life: 0,
+            maxLife: 6.5,
+          };
+        }
+
+        burstConfetti(x, y, count = 55) {
+          const hues = [45, 340, 170, 280, 200];
+          for (let i = 0; i < count; i++) {
+            const angle = MathUtils.rand(-Math.PI * 0.9, -Math.PI * 0.1);
+            const speed = MathUtils.rand(3.0, 9.5);
+            this.particles.push({
+              x,
+              y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              alpha: 1,
+              decay: MathUtils.rand(0.009, 0.018),
+              hue: hues[i % hues.length],
+              size: MathUtils.rand(3.5, 6.5),
+              gravity: 0.14,
+              isConfetti: true,
+              rot: Math.random() * Math.PI * 2,
+              rotSpeed: MathUtils.rand(-0.18, 0.18),
+            });
+          }
+        }
+
+        addCursorSparkle(x, y) {
+          this.cursorTrail.push({
+            x: x + MathUtils.rand(-4, 4),
+            y: y + MathUtils.rand(-4, 4),
+            vx: MathUtils.rand(-0.6, 0.6),
+            vy: MathUtils.rand(-1.2, 0.3),
+            alpha: 0.95,
+            size: MathUtils.rand(1.5, 3.2),
+            hue: Math.random() > 0.4 ? 46 : 185,
+          });
+        }
+
+        update(audioEngine) {
+          // Обновление ракет
+          for (let i = this.rockets.length - 1; i >= 0; i--) {
+            const r = this.rockets[i];
+            r.trail.push({ x: r.x, y: r.y });
+            if (r.trail.length > 8) r.trail.shift();
+
+            r.x += r.vx;
+            r.y += r.vy;
+            r.vy += 0.04;
+
+            if (Math.hypot(r.tx - r.x, r.ty - r.y) < 18 || r.vy >= 0) {
+              if (r.isHeart) {
+                this.explodeHeart(r.x, r.y, 1.25);
+              } else {
+                this.explode(r.x, r.y, r.hue, 74);
+              }
+              audioEngine.playFireworkBoom();
+              this.rockets.splice(i, 1);
+            }
+          }
+
+          // Обновление искр салюта и конфетти
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.vx *= 0.965;
+            p.vy = p.vy * 0.965 + p.gravity;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.alpha -= p.decay;
+            if (p.isConfetti) p.rot += p.rotSpeed;
+
+            if (p.alpha <= 0) {
+              this.particles.splice(i, 1);
+            }
+          }
+
+          // Обновление светящихся сердечек
+          for (let i = this.floatingHearts.length - 1; i >= 0; i--) {
+            const h = this.floatingHearts[i];
+            h.swayPhase += 0.08;
+            h.x += h.vx + Math.sin(h.swayPhase) * 0.75;
+            h.y += h.vy;
+            h.vy *= 0.985;
+            h.alpha -= h.decay;
+            if (h.alpha <= 0) {
+              this.floatingHearts.splice(i, 1);
+            }
+          }
+
+          // Обновление всплывающих нежных фраз
+          for (let i = this.floatingLoveNotes.length - 1; i >= 0; i--) {
+            const n = this.floatingLoveNotes[i];
+            n.life += 0.016;
+            n.y += n.vy;
+            n.scale = MathUtils.lerp(n.scale, 1.0, 0.12);
+            if (n.life < 0.4) {
+              n.alpha = n.life / 0.4;
+            } else if (n.life > n.maxLife - 0.8) {
+              n.alpha = Math.max(0, (n.maxLife - n.life) / 0.8);
+            } else {
+              n.alpha = 1;
+            }
+            if (n.life >= n.maxLife) {
+              this.floatingLoveNotes.splice(i, 1);
+            }
+          }
+
+          // Обновление небесного баннера Супер-Салюта
+          if (this.skyBanner) {
+            this.skyBanner.life += 0.016;
+            if (this.skyBanner.life >= this.skyBanner.maxLife) {
+              this.skyBanner = null;
+            }
+          }
+
+          // Обновление волшебного шлейфа за курсором
+          for (let i = this.cursorTrail.length - 1; i >= 0; i--) {
+            const c = this.cursorTrail[i];
+            c.x += c.vx;
+            c.y += c.vy;
+            c.alpha -= 0.032;
+            if (c.alpha <= 0) {
+              this.cursorTrail.splice(i, 1);
+            }
+          }
+        }
+
+        render(ctx) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+
+          // Ракеты
+          for (const r of this.rockets) {
+            ctx.beginPath();
+            r.trail.forEach((pt, idx) => {
+              if (idx === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
+            });
+            ctx.strokeStyle = `hsla(${r.hue}, 100%, 70%, 0.75)`;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+
+          // Частицы фейерверков и конфетти
+          for (const p of this.particles) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = `hsl(${p.hue}, 95%, 64%)`;
+            if (p.isConfetti) {
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+            } else {
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // Звёздная пыльца курсора
+          for (const c of this.cursorTrail) {
+            ctx.fillStyle = `hsla(${c.hue}, 100%, 75%, ${c.alpha})`;
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, c.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+
+          // Летящие светящиеся сердечки ❤️
+          for (const h of this.floatingHearts) {
+            this.drawHeartShape(ctx, h.x, h.y, h.size, h.color, h.alpha);
+          }
+
+          // Всплывающие романтические фразы в небе
+          for (const n of this.floatingLoveNotes) {
+            ctx.save();
+            ctx.translate(n.x, n.y);
+            ctx.scale(n.scale, n.scale);
+            ctx.globalAlpha = Math.max(0, n.alpha);
+
+            ctx.font = "700 17px Montserrat, sans-serif";
+            const textW = ctx.measureText(n.text).width;
+            const pillW = textW + 34;
+            const pillH = 38;
+
+            ctx.fillStyle = "rgba(15, 12, 36, 0.82)";
+            ctx.strokeStyle = "rgba(255, 77, 141, 0.78)";
+            ctx.lineWidth = 1.5;
+            ctx.shadowColor = "rgba(255, 77, 141, 0.55)";
+            ctx.shadowBlur = 16;
+
+            ctx.beginPath();
+            ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 999);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = "#fff1f2";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(n.text, 0, 1);
+            ctx.restore();
+          }
+
+          // Праздничная надпись в небе при Супер-Салюте
+          if (this.skyBanner) {
+            const b = this.skyBanner;
+            let alpha = 1;
+            if (b.life < 0.7) alpha = b.life / 0.7;
+            else if (b.life > b.maxLife - 1.1)
+              alpha = Math.max(0, (b.maxLife - b.life) / 1.1);
+
+            const cx =
+              ctx.canvas.width /
+              (Math.min(window.devicePixelRatio || 1, 2) * 2);
+            const cy =
+              (ctx.canvas.height / Math.min(window.devicePixelRatio || 1, 2)) *
+              0.25;
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            const fontSize = Math.max(22, Math.min(44, cx * 0.085));
+            ctx.font = `700 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.shadowColor = "#ff4d8d";
+            ctx.shadowBlur = 28;
+            ctx.fillStyle = "#fff5f7";
+            ctx.fillText(b.text, cx, cy);
+
+            ctx.shadowColor = "#ffd166";
+            ctx.shadowBlur = 14;
+            ctx.strokeStyle = "rgba(255, 209, 102, 0.65)";
+            ctx.lineWidth = 0.8;
+            ctx.strokeText(b.text, cx, cy);
+            ctx.restore();
+          }
+        }
+
+        drawHeartShape(ctx, x, y, size, color, alpha) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.globalAlpha = Math.max(0, alpha);
+          ctx.fillStyle = color;
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 14;
+
+          const s = size / 16;
+          ctx.beginPath();
+          ctx.moveTo(0, 4 * s);
+          ctx.bezierCurveTo(0, 1 * s, -8 * s, -4 * s, -8 * s, -9 * s);
+          ctx.bezierCurveTo(-8 * s, -14 * s, -2 * s, -15 * s, 0, -10 * s);
+          ctx.bezierCurveTo(2 * s, -15 * s, 8 * s, -14 * s, 8 * s, -9 * s);
+          ctx.bezierCurveTo(8 * s, -4 * s, 0, 1 * s, 0, 4 * s);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+       8. ГЛАВНЫЙ КОНТРОЛЛЕР ПРИЛОЖЕНИЯ (ORCHESTRATOR)
+       -------------------------------------------------------------------------- */
+      class NewYearMagicApp {
+        constructor() {
+          this.bgCanvas = document.getElementById("bg-canvas");
+          this.mainCanvas = document.getElementById("main-canvas");
+          this.fxCanvas = document.getElementById("fx-canvas");
+
+          this.bgCtx = this.bgCanvas.getContext("2d");
+          this.mainCtx = this.mainCanvas.getContext("2d");
+          this.fxCtx = this.fxCanvas.getContext("2d");
+
+          this.width = window.innerWidth;
+          this.height = window.innerHeight;
+          this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+          this.audio = new ProceduralAudioEngine();
+          this.sky = new AuroraAndSkyRenderer(this.width, this.height);
+          this.snow = new SnowSystem(this.width, this.height);
+          this.tree = new ChristmasTree();
+          this.snowman = new RoyalSnowman();
+          this.giftManager = new GiftBoxManager();
+          this.fx = new FireworkAndMagicSystem();
+
+          this.pointer = {
+            x: this.width / 2,
+            y: this.height / 2,
+            active: false,
+            normX: 0,
+          };
+          this.lastTime = performance.now();
+          this.elapsed = 0;
+          this.finaleActive = false;
+
+          this.themes = [
+            { id: "gold", label: "Золото", bodyClass: "" },
+            { id: "neon", label: "Неон", bodyClass: "theme-neon" },
+            { id: "aurora", label: "Сияние", bodyClass: "theme-aurora" },
+          ];
+          this.themeIdx = 0;
+
+          this.setupCanvases();
+          this.bindUIEvents();
+          this.bindCanvasInteractions();
+
+          // Приветственный мягкий салют и подсказка при старте
+          setTimeout(() => {
+            this.showToast(
+              "🎁 Нажми на подарки под ёлкой — там сюрприз для тебя!",
+            );
+            this.fx.launchFirework(
+              this.width * 0.25,
+              this.height * 0.85,
+              this.width * 0.28,
+              this.height * 0.24,
+            );
+            this.fx.launchFirework(
+              this.width * 0.75,
+              this.height * 0.85,
+              this.width * 0.72,
+              this.height * 0.22,
+            );
+          }, 700);
+
+          requestAnimationFrame((t) => this.loop(t));
+        }
+
+        setupCanvases() {
+          this.width = window.innerWidth;
+          this.height = window.innerHeight;
+          this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+          [this.bgCanvas, this.mainCanvas, this.fxCanvas].forEach((canvas) => {
+            canvas.width = this.width * this.dpr;
+            canvas.height = this.height * this.dpr;
+            const ctx = canvas.getContext("2d");
+            ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+          });
+
+          this.sky.resize(this.width, this.height);
+          this.snow.resize(this.width, this.height);
+          this.tree.layout(this.width, this.height);
+          this.snowman.layout(this.width, this.height, this.tree);
+        }
+
+        showToast(message) {
+          const toast = document.getElementById("toast-banner");
+          toast.textContent = message;
+          toast.classList.add("show");
+          clearTimeout(this.toastTimer);
+          this.toastTimer = setTimeout(() => {
+            toast.classList.remove("show");
+          }, 3200);
+        }
+
+        openGiftModal(gift) {
+          const wasFirstOpen = !gift.opened;
+          gift.opened = true;
+
+          const isMobile = this.width < 700;
+          const rect = this.giftManager.getScreenRect(
+            gift,
+            this.tree,
+            isMobile,
+          );
+          this.fx.burstConfetti(rect.x, rect.y - rect.h * 0.6, 65);
+          this.fx.burstHearts(rect.x, rect.y - rect.h * 0.8, 22);
+          this.fx.spawnLoveNote(
+            rect.x,
+            rect.y - rect.h * 1.4,
+            "Я люблю тебя ❤️",
+          );
+          this.fx.launchFirework(
+            rect.x,
+            rect.y,
+            rect.x + MathUtils.rand(-90, 90),
+            this.height * 0.22,
+            true,
+          );
+          this.audio.playGiftOpenSound();
+
+          // Обновляем DOM модального окна
+          document.getElementById("modal-emoji").textContent = gift.emoji;
+          document.getElementById("modal-tag").textContent = gift.tag;
+          document.getElementById("modal-title").textContent = gift.title;
+          document.getElementById("modal-love-banner").textContent =
+            gift.loveBadge || "❤️ Я очень сильно тебя люблю! ❤️";
+          document.getElementById("modal-text").textContent = gift.text;
+
+          const modal = document.getElementById("gift-modal");
+          modal.classList.add("open");
+
+          // Обновляем счётчик и индикаторы
+          const openedCount = this.giftManager.getOpenedCount();
+          document.getElementById("gift-counter-text").textContent =
+            `Подарки: ${openedCount} / ${this.giftManager.gifts.length}`;
+          const dots = document.querySelectorAll(".gift-dot");
+          dots.forEach((dot, idx) => {
+            if (this.giftManager.gifts[idx].opened) dot.classList.add("opened");
+          });
+
+          if (wasFirstOpen && openedCount === this.giftManager.gifts.length) {
+            document
+              .getElementById("btn-super-finale")
+              .classList.add("visible");
+            setTimeout(() => {
+              this.showToast(
+                "🎉 Все 5 подарков открыты! Доступен Супер-Салют и признание в небе!",
+              );
+            }, 500);
+          }
+        }
+
+        triggerSuperFinale() {
+          if (this.finaleActive) return;
+          this.finaleActive = true;
+          this.audio.playMagicalChime();
+          this.showToast(
+            "💖 Я люблю тебя! С Новым Годом! Запускаем салют в форме сердца!",
+          );
+          this.fx.showSkyLoveBanner("Я люблю тебя! С Новым годом! ❤️");
+
+          // Главный залп в форме большого сердца по центру неба
+          this.fx.launchFirework(
+            this.width * 0.5,
+            this.height * 0.88,
+            this.width * 0.5,
+            this.height * 0.25,
+            true,
+          );
+
+          let volley = 0;
+          const maxVolleys = 16;
+          const interval = setInterval(() => {
+            const sx = MathUtils.rand(this.width * 0.15, this.width * 0.85);
+            const tx = MathUtils.rand(this.width * 0.12, this.width * 0.88);
+            const ty = MathUtils.rand(this.height * 0.12, this.height * 0.42);
+            const makeHeart = volley % 4 === 0;
+            this.fx.launchFirework(sx, this.height * 0.88, tx, ty, makeHeart);
+            if (volley % 3 === 0) {
+              this.fx.burstHearts(tx, ty + 40, 10);
+            }
+            volley++;
+            if (volley >= maxVolleys) {
+              clearInterval(interval);
+              this.finaleActive = false;
+            }
+          }, 230);
+        }
+
+        bindUIEvents() {
+          window.addEventListener("resize", () => this.setupCanvases());
+
+          // Сворачивание / разворачивание панели управления
+          const dockToggle = document.getElementById("dock-toggle");
+          const controlDock = document.getElementById("control-dock");
+          const dockArrow = document.getElementById("dock-arrow");
+          dockToggle.addEventListener("click", () => {
+            const collapsed = controlDock.classList.toggle("collapsed");
+            dockArrow.textContent = collapsed ? "▲" : "▼";
+          });
+
+          // Слайдер снегопада
+          const sliderSnow = document.getElementById("slider-snow");
+          const valSnow = document.getElementById("val-snow");
+          sliderSnow.addEventListener("input", (e) => {
+            const v = Number(e.target.value);
+            valSnow.textContent = `${v}%`;
+            this.snow.setIntensity(v);
+          });
+
+          // Слайдер ветра
+          const sliderWind = document.getElementById("slider-wind");
+          const valWind = document.getElementById("val-wind");
+          sliderWind.addEventListener("input", (e) => {
+            const v = Number(e.target.value);
+            this.snow.setWind(v);
+            if (Math.abs(v) < 12) valWind.textContent = "Штиль";
+            else if (v >= 60) valWind.textContent = "Метель →";
+            else if (v <= -60) valWind.textContent = "← Метель";
+            else valWind.textContent = v > 0 ? "Бриз →" : "← Бриз";
+          });
+
+          // Кнопка музыки
+          const btnAudio = document.getElementById("btn-audio");
+          btnAudio.addEventListener("click", () => {
+            const active = this.audio.toggle();
+            btnAudio.textContent = active
+              ? "🔊 Музыка: Вкл"
+              : "🔇 Музыка: Выкл";
+            btnAudio.classList.toggle("active", active);
+            if (active)
+              this.showToast("🎶 Новогодняя мелодия и колокольчики включены!");
+          });
+
+          // Кнопка режимов гирлянды
+          const btnGarland = document.getElementById("btn-garland");
+          btnGarland.addEventListener("click", () => {
+            const modeName = this.tree.cycleGarlandMode();
+            btnGarland.textContent = `💡 Огоньки: ${modeName}`;
+            this.tree.triggerShake();
+            this.audio.playMagicalChime();
+          });
+
+          // Кнопка смены атмосферы освещения
+          const btnTheme = document.getElementById("btn-theme");
+          btnTheme.addEventListener("click", () => {
+            this.themeIdx = (this.themeIdx + 1) % this.themes.length;
+            const t = this.themes[this.themeIdx];
+            document.body.className = t.bodyClass;
+            this.sky.theme = t.id;
+            btnTheme.textContent = `🎨 Атмосфера: ${t.label}`;
+          });
+
+          // Кнопка романтического признания и салюта-сердца
+          document.getElementById("btn-love").addEventListener("click", () => {
+            const tx = MathUtils.rand(this.width * 0.25, this.width * 0.75);
+            const ty = MathUtils.rand(this.height * 0.2, this.height * 0.38);
+            this.fx.launchFirework(
+              this.width * 0.5,
+              this.height * 0.88,
+              tx,
+              ty,
+              true,
+            );
+            this.fx.spawnLoveNote(tx, ty + 45);
+            this.audio.playMagicalChime();
+          });
+
+          // Кнопка запуска салюта
+          document
+            .getElementById("btn-firework")
+            .addEventListener("click", () => {
+              const tx = MathUtils.rand(this.width * 0.18, this.width * 0.82);
+              const ty = MathUtils.rand(this.height * 0.14, this.height * 0.42);
+              this.fx.launchFirework(
+                this.width * 0.5,
+                this.height * 0.88,
+                tx,
+                ty,
+              );
+            });
+
+          // Кнопка гранд-финала
+          document
+            .getElementById("btn-super-finale")
+            .addEventListener("click", () => {
+              this.triggerSuperFinale();
+            });
+
+          // Закрытие модального окна подарка
+          const modal = document.getElementById("gift-modal");
+          document
+            .getElementById("modal-close-btn")
+            .addEventListener("click", () => {
+              modal.classList.remove("open");
+            });
+          document
+            .getElementById("modal-salute-btn")
+            .addEventListener("click", () => {
+              modal.classList.remove("open");
+              this.triggerSuperFinale();
+            });
+          modal.addEventListener("click", (e) => {
+            if (e.target === modal) modal.classList.remove("open");
+          });
+        }
+
+        bindCanvasInteractions() {
+          const container = document.getElementById("scene-container");
+
+          const updatePointerPos = (clientX, clientY) => {
+            this.pointer.x = clientX;
+            this.pointer.y = clientY;
+            this.pointer.active = true;
+            this.pointer.normX = (clientX / this.width - 0.5) * 2;
+            this.fx.addCursorSparkle(clientX, clientY);
+
+            const isMobile = this.width < 700;
+            const overGift = this.giftManager.updateHover(
+              clientX,
+              clientY,
+              this.tree,
+              isMobile,
+            );
+            const overSnowman = this.snowman.isPointInside(clientX, clientY);
+            const overTree = this.tree.isPointInside(clientX, clientY);
+
+            container.style.cursor =
+              overGift || overSnowman || overTree ? "pointer" : "crosshair";
+          };
+
+          container.addEventListener("mousemove", (e) => {
+            updatePointerPos(e.clientX, e.clientY);
+          });
+
+          container.addEventListener("mouseleave", () => {
+            this.pointer.active = false;
+          });
+
+          const handleSceneTap = (clientX, clientY) => {
+            const isMobile = this.width < 700;
+
+            // 1. Проверка клика по коробкам подарков
+            const clickedGift = this.giftManager.hitTest(
+              clientX,
+              clientY,
+              this.tree,
+              isMobile,
+            );
+            if (clickedGift) {
+              this.openGiftModal(clickedGift);
+              return;
+            }
+
+            // 2. Проверка клика по Снеговику с короной
+            if (this.snowman.isPointInside(clientX, clientY)) {
+              this.snowman.triggerReaction();
+              this.fx.burstConfetti(
+                this.snowman.x,
+                this.snowman.baseY - 180 * this.snowman.scale,
+                30,
+              );
+              this.fx.spawnLoveNote(
+                this.snowman.x,
+                this.snowman.baseY - 210 * this.snowman.scale,
+              );
+              this.audio.playMagicalChime();
+              this.showToast(
+                "👑 Его Снежное Величество шепчет: «Я люблю тебя и желаю сказки!» ❤️",
+              );
+              return;
+            }
+
+            // 3. Проверка клика по Ёлке
+            if (this.tree.isPointInside(clientX, clientY)) {
+              this.tree.triggerShake();
+              const modeName = this.tree.cycleGarlandMode();
+              document.getElementById("btn-garland").textContent =
+                `💡 Огоньки: ${modeName}`;
+              this.fx.burstConfetti(clientX, clientY, 26);
+              this.fx.spawnLoveNote(clientX, clientY - 30);
+              this.audio.playMagicalChime();
+              return;
+            }
+
+            // 4. Клик по небу или сугробам — запуск салюта в точку клика!
+            const targetY = Math.min(clientY, this.height * 0.58);
+            this.fx.launchFirework(
+              clientX + MathUtils.rand(-40, 40),
+              this.height * 0.9,
+              clientX,
+              targetY,
+            );
+          };
+
+          container.addEventListener("click", (e) => {
+            handleSceneTap(e.clientX, e.clientY);
+          });
+
+          container.addEventListener(
+            "touchstart",
+            (e) => {
+              if (e.touches.length > 0) {
+                const t = e.touches[0];
+                updatePointerPos(t.clientX, t.clientY);
+              }
+            },
+            { passive: true },
+          );
+
+          container.addEventListener(
+            "touchmove",
+            (e) => {
+              if (e.touches.length > 0) {
+                const t = e.touches[0];
+                updatePointerPos(t.clientX, t.clientY);
+              }
+            },
+            { passive: true },
+          );
+        }
+
+        loop(now) {
+          const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+          this.lastTime = now;
+          this.elapsed += dt;
+
+          const isMobile = this.width < 700;
+
+          // 1. Обновление физики и анимаций
+          this.snow.update(this.elapsed, this.pointer);
+          this.tree.update(dt, this.snow.wind);
+          this.snowman.update(dt);
+          this.giftManager.update(dt);
+          this.fx.update(this.audio);
+
+          // 2. Очистка и рендер слоёв
+          this.bgCtx.clearRect(0, 0, this.width, this.height);
+          this.mainCtx.clearRect(0, 0, this.width, this.height);
+          this.fxCtx.clearRect(0, 0, this.width, this.height);
+
+          // Фон: небо, луна, северное сияние, горы, деревня
+          this.sky.render(this.bgCtx, this.elapsed, this.pointer.normX);
+
+          // Главный слой: Ёлка со звездой и огоньками, Снеговик с короной, Подарки, Снег
+          this.tree.render(this.mainCtx, this.elapsed, this.snow.wind);
+          this.snowman.render(this.mainCtx, this.elapsed, this.snow.wind);
+          this.giftManager.render(
+            this.mainCtx,
+            this.elapsed,
+            this.tree,
+            isMobile,
+          );
+          this.snow.render(this.mainCtx);
+
+          // Слой спецэффектов: салюты, конфетти, шлейф курсора
+          this.fx.render(this.fxCtx);
+
+          requestAnimationFrame((t) => this.loop(t));
+        }
+      }
+
+      // Запуск после полной загрузки страницы
+      window.addEventListener("DOMContentLoaded", () => {
+        window.newYearApp = new NewYearMagicApp();
+      });
+    </script>
+  </body>
+</html>
